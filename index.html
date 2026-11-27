@@ -843,6 +843,8 @@
         <span id="examCountdownText" style="color:#fca5a5;">🎯 1/8–1/9 期末考前三名倒數 42 天</span>
         <span>・</span>
         <span style="color:#fde047;">🎻 3月弦樂全國賽（新北特優→全國特優）</span>
+        <span>・</span>
+        <a href="https://taichenfung-svg.github.io/ziting-hunter-cosmos/" target="_blank" rel="noopener noreferrer" style="color:#c084fc; text-decoration:none; font-weight:800;">⭐ 切換姊姊梓庭獵人星圖 ↗</a>
       </div>
     </div>
 
@@ -1556,10 +1558,12 @@
           { id: 't-gym',   parentId: 'hub-sport', kind: 'task', title: '週四體操課・解鎖新動作', type: 'water', progress: 0, xp: 30, weight: 1.2, scheduleDays: ['4'], note: '每週四最喜歡的體操課！享受翻滾並挑戰解鎖一個新動作。', x: 475, y: 250 },
           { id: 't-track', parentId: 'hub-sport', kind: 'task', title: '每日體能：跳繩100下 或 吊環單槓吊10秒', type: 'water', progress: 0, xp: 25, weight: 1.0, note: '每天二選一：跳繩 100 下，或是吊環／單槓懸吊 10 秒！強化握力、核心與腿力，挑戰進入田徑隊！', x: 320, y: 335 },
 
-          // 🌿 Life Habits & Social Empathy Tasks
-          { id: 't-gear',  parentId: 'hub-life', kind: 'task', title: '回家裝備歸位＋聯絡簿簽名', type: 'grass', progress: 0, xp: 35, weight: 1.8, note: '餐袋、水壺、聯絡簿、樂器譜一回家就放定點，不亂丟！', x: -495, y: 120 },
-          { id: 't-sleep', parentId: 'hub-life', kind: 'task', title: '準時洗澡刷牙＋上床充電', type: 'grass', progress: 0, xp: 35, weight: 1.8, note: '收好玩具與卡牌，準時睡覺讓 145 IQ 大腦完成記憶存檔！', x: -465, y: 255 },
-          { id: 't-coop',  parentId: 'hub-life', kind: 'task', title: '雙打協作（同理心小任務）', type: 'grass', progress: 0, xp: 30, weight: 1.5, note: '今天觀察同學或家人感受：主動問候、誇獎一句，或聽完別人說完再插話！', x: -300, y: 340 }
+          // 🌿 Life Habits, Chores & Healthy Nutrition Tasks
+          { id: 't-gear',   parentId: 'hub-life', kind: 'task', title: '回家掛外套＋裝備歸位＆聯絡簿簽名', type: 'grass', progress: 0, xp: 35, weight: 1.8, note: '回到家掛好外套，餐袋、水壺、聯絡簿、樂器譜放定點，吃完東西把垃圾與碗盤收到廚房！', x: -505, y: 95 },
+          { id: 't-chores', parentId: 'hub-life', kind: 'task', title: '家事神隊友（碗盤/刮水/烘洗衣機）', type: 'grass', progress: 0, xp: 35, weight: 1.5, note: '整理碗盤到洗碗機/廚房、洗完澡刮乾浴室的水、幫忙收烘衣機衣服或啟動洗衣機洗衣！', x: -515, y: 205 },
+          { id: 't-eat',    parentId: 'hub-life', kind: 'task', title: '健康營養充能（今日吃菜＋吃蛋）', type: 'grass', progress: 0, xp: 30, weight: 1.3, note: '每天吃青菜＋吃蛋！長高、練體能與 145 IQ 大腦發育必備超能力能量！', x: -455, y: 315 },
+          { id: 't-sleep',  parentId: 'hub-life', kind: 'task', title: '準時洗澡刷牙＋上床充電', type: 'grass', progress: 0, xp: 35, weight: 1.8, note: '洗完澡順手刮乾浴室水、收好玩具與卡牌，準時睡覺讓大腦完成記憶存檔！', x: -340, y: 390 },
+          { id: 't-coop',   parentId: 'hub-life', kind: 'task', title: '雙打協作（同理心小任務）', type: 'grass', progress: 0, xp: 30, weight: 1.5, note: '今天觀察同學或家人感受：主動問候、誇獎一句，或聽完別人說完再插話！', x: -200, y: 365 }
         ];
       }
 
@@ -1605,7 +1609,19 @@
               { id: 'gm-4', name: '跳箱助跑起跳', done: false }
             ],
             trackBest100m: '',
-            trackRunsThisWeek: 1
+            trackRunsThisWeek: 1,
+            dailyChores: [
+              { id: 'ch-coat',   label: '🧥 回家掛好外套', coins: 10, done: false },
+              { id: 'ch-table',  label: '🍽️ 吃完收垃圾＆碗盤到廚房', coins: 10, done: false },
+              { id: 'ch-dish',   label: '🍽️ 整理碗盤到洗碗機', coins: 15, done: false },
+              { id: 'ch-squee',  label: '🚿 洗完澡刮乾浴室的水', coins: 15, done: false },
+              { id: 'ch-dryer',  label: '🧺 幫忙收烘衣機衣服', coins: 15, done: false },
+              { id: 'ch-washer', label: '🫧 幫忙啟動洗衣機洗衣', coins: 15, done: false }
+            ],
+            dailyNutrition: [
+              { id: 'nu-veg', label: '🥦 今日有吃青菜', coins: 15, done: false },
+              { id: 'nu-egg', label: '🥚 今日有吃蛋', coins: 15, done: false }
+            ]
           },
           rewards: [
             { id: 'rw-1', icon: '🎮', title: 'Switch 自由對戰 30 分鐘', cost: 180, note: '需當日學業三部曲達成解鎖！' },
@@ -1633,6 +1649,10 @@
             oldTitle: '田徑衝刺 / 跳繩體能 10 分',
             oldNote: '練腿力與心肺，像梓庭姐姐一樣挑戰進入田徑隊！'
           },
+          't-gear': {
+            oldTitle: '回家裝備歸位＋聯絡簿簽名',
+            oldNote: '餐袋、水壺、聯絡簿、樂器譜一回家就放定點，不亂丟！'
+          },
           'hub-sport': {
             oldTitle: null,
             oldNote: '週三晚游泳蝶式 7→8 級、週四體操課新動作、挑戰田徑隊！'
@@ -1645,8 +1665,22 @@
           if (upgrades[id].oldTitle && saved.title === upgrades[id].oldTitle) saved.title = def.title;
           if (upgrades[id].oldNote && saved.note === upgrades[id].oldNote) saved.note = def.note;
         });
-        if (targetState.milestones && targetState.milestones.swimNote === '台北士林／新生 YMCA 體系：週三晚 7 級海豚班（專練蝶式），衝刺晉級 8 級！') {
-          targetState.milestones.swimNote = baseState.milestones.swimNote;
+        ['t-chores', 't-eat'].forEach(newId => {
+          if (!targetState.nodes.some(n => n.id === newId)) {
+            const defNode = baseState.nodes.find(n => n.id === newId);
+            if (defNode) targetState.nodes.push(Object.assign({}, defNode));
+          }
+        });
+        if (targetState.milestones) {
+          if (targetState.milestones.swimNote === '台北士林／新生 YMCA 體系：週三晚 7 級海豚班（專練蝶式），衝刺晉級 8 級！') {
+            targetState.milestones.swimNote = baseState.milestones.swimNote;
+          }
+          if (!Array.isArray(targetState.milestones.dailyChores)) {
+            targetState.milestones.dailyChores = baseState.milestones.dailyChores;
+          }
+          if (!Array.isArray(targetState.milestones.dailyNutrition)) {
+            targetState.milestones.dailyNutrition = baseState.milestones.dailyNutrition;
+          }
         }
       }
 
@@ -3312,6 +3346,39 @@
               </div>
             </div>
           </div>
+
+          <div class="grid-2">
+            <div class="section-card" style="border-color:rgba(74,222,128,0.34);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#4ade80;">🏠 每日家事＆生活好習慣加分站</h3>
+                <span style="font-size:12px; font-weight:800; color:#facc15;">完成即領加分幣＋點亮裝備星！</span>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;">
+                ${(m.dailyChores || []).map(ch => `
+                  <button class="tri-btn ${ch.done ? 'done' : ''}" data-chore-toggle="${ch.id}" style="justify-content:space-between; text-align:left; padding:8px 10px; min-height:40px;">
+                    <span>${ch.done ? '✓ ' : ''}${ch.label}</span>
+                    <span style="white-space:nowrap; font-size:11px; color:${ch.done ? '#4ade80' : '#facc15'};">+${ch.coins}幣</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="section-card" style="border-color:rgba(250,204,21,0.36); background:linear-gradient(135deg, rgba(34,197,94,0.1), rgba(14,27,52,0.96));">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h3 style="margin:0; font-size:16px; font-weight:800; color:#fde047;">🥦 每日健康營養充能站（吃菜＋吃蛋）</h3>
+                <span style="font-size:12px; font-weight:800; color:#86efac;">長高變壯＋大腦進化必備！</span>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1);">每天有吃青菜、吃蛋就點亮領加分幣，自動幫星圖「健康營養充能」加滿能量！</div>
+              <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                ${(m.dailyNutrition || []).map(nu => `
+                  <button class="tri-btn ${nu.done ? 'done' : ''}" data-nutri-toggle="${nu.id}" style="justify-content:space-between; text-align:left; padding:10px 12px; min-height:46px; font-size:13px;">
+                    <span>${nu.done ? '✓ ' : ''}${nu.label}</span>
+                    <span style="white-space:nowrap; font-size:12px; color:${nu.done ? '#4ade80' : '#facc15'};">+${nu.coins}幣</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
         `;
       }
 
@@ -3427,6 +3494,8 @@
         const nextMap = { '1': '2', '2': '3', '3': '4', '4': '5', '5': '6', '6': '0', '0': '1' };
         state.selectedDay = nextMap[dayKey] || '1';
         state.nodes.forEach(n => { if (n.kind === 'task') n.progress = 0; });
+        (state.milestones.dailyChores || []).forEach(c => { c.done = false; });
+        (state.milestones.dailyNutrition || []).forEach(n => { n.done = false; });
         syncContactBookToSchoolNodes();
         lastEvoStage = 0;
         saveState();
@@ -3852,7 +3921,7 @@
 
       // Rewards & Milestones View Delegated Events
       document.getElementById('rewardsContainer').addEventListener('click', (e) => {
-        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-badge], [data-swim-skill], [data-gym-toggle], #btnLogCube, [data-fitness-log]');
+        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-badge], [data-swim-skill], [data-gym-toggle], #btnLogCube, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
         if (actionable && !requireEdit()) return;
 
         if (e.target.id === 'btnQuickSettleFromRewards') {
@@ -3987,6 +4056,46 @@
           renderRewardsView();
           playTone('capture');
           showToast(`${label} 達成！每日體能點亮＋額外獎勵 +10 聯盟幣！`);
+          return;
+        }
+
+        const choreBtn = e.target.closest('[data-chore-toggle]');
+        if (choreBtn) {
+          const list = state.milestones.dailyChores || [];
+          const ch = list.find(x => x.id === choreBtn.dataset.choreToggle);
+          if (ch) {
+            ch.done = !ch.done;
+            const delta = ch.coins || 10;
+            state.walletPoints = Math.max(0, state.walletPoints + (ch.done ? delta : -delta));
+            const doneCnt = list.filter(x => x.done).length;
+            const choreNode = state.nodes.find(n => n.id === 't-chores');
+            if (choreNode) choreNode.progress = Math.min(100, Math.round((doneCnt / Math.min(3, list.length)) * 100));
+            saveState();
+            updateHUD(true);
+            renderRewardsView();
+            playTone(ch.done ? 'capture' : 'click');
+            if (ch.done) showToast(`🏠 ${ch.label} 完成！獎勵 +${delta} 聯盟幣！`);
+          }
+          return;
+        }
+
+        const nutriBtn = e.target.closest('[data-nutri-toggle]');
+        if (nutriBtn) {
+          const list = state.milestones.dailyNutrition || [];
+          const nu = list.find(x => x.id === nutriBtn.dataset.nutriToggle);
+          if (nu) {
+            nu.done = !nu.done;
+            const delta = nu.coins || 15;
+            state.walletPoints = Math.max(0, state.walletPoints + (nu.done ? delta : -delta));
+            const doneCnt = list.filter(x => x.done).length;
+            const eatNode = state.nodes.find(n => n.id === 't-eat');
+            if (eatNode) eatNode.progress = Math.round((doneCnt / Math.max(1, list.length)) * 100);
+            saveState();
+            updateHUD(true);
+            renderRewardsView();
+            playTone(nu.done ? 'capture' : 'click');
+            if (nu.done) showToast(`🥦 ${nu.label} 達標！健康營養獎勵 +${delta} 聯盟幣！`);
+          }
         }
       });
 
