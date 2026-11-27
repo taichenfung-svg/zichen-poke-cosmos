@@ -749,6 +749,34 @@
       color: #fda4af;
       border: 1px solid rgba(244, 63, 94, 0.42);
     }
+
+    .resource-link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .resource-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      color: #7dd3fc;
+      background-color: rgba(56, 189, 248, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .resource-link:hover {
+      background-color: rgba(56, 189, 248, 0.26);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
   </style>
 </head>
 <body>
@@ -1395,6 +1423,107 @@
         ];
       }
 
+      // Verified Online Learning Resource Links for Danfeng Grade 4 Finals & Contact Book
+      const EXAM_UNIT_RESOURCES = {
+        'ex-c1': [
+          { label: '📚 學習吧 康軒四上國語', url: 'https://www.learnmode.net/course/567063/content' },
+          { label: '🎬 L7–L9 課文導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%9B%9B%E4%B8%8A+%E5%9C%8B%E8%AA%9E+%E5%BB%BA%E7%AF%89%E7%95%8C%E7%9A%84%E9%95%B7%E9%A0%B8%E9%B9%BF' }
+        ],
+        'ex-c2': [
+          { label: '🎬 L10 奇幻旋律課文導讀', url: 'https://www.youtube.com/watch?v=NKeFt57SAuQ' },
+          { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
+        ],
+        'ex-c3': [
+          { label: '🎬 L11 兔子先生生字生詞', url: 'https://www.youtube.com/watch?v=qU_3gkplv7U' },
+          { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
+        ],
+        'ex-c4': [
+          { label: '📚 學習吧 康軒四上國語', url: 'https://www.learnmode.net/course/567063/content' },
+          { label: '🎬 L12 許願椅課文導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%9B%9B%E4%B8%8A+%E5%9C%8B%E8%AA%9E+%E8%A8%B1%E9%A1%98%E6%A4%85' }
+        ],
+        'ex-c5': [
+          { label: '📖 教育部國語辭典查字', url: 'https://dict.concised.moe.edu.tw/search.jsp' },
+          { label: '📚 學習吧 康軒四上總覽', url: 'https://www.learnmode.net/course/567063/content' }
+        ],
+        'ex-m1': [
+          { label: '⚡ 均一 翰林四上 U6 除法', url: 'https://www.junyiacademy.org/topics/h-m4a-c06' }
+        ],
+        'ex-m2': [
+          { label: '⚡ 均一 翰林四上 U7 三角形與全等', url: 'https://www.junyiacademy.org/topics/h-m4a-c07' }
+        ],
+        'ex-m3': [
+          { label: '⚡ 均一 翰林四上 U8 兩步驟問題與併式', url: 'https://www.junyiacademy.org/topics/h-m4a-c08' }
+        ],
+        'ex-m4': [
+          { label: '⚡ 均一 翰林四上 U9 二位小數', url: 'https://www.junyiacademy.org/topics/h-m4a-c09' }
+        ],
+        'ex-m5': [
+          { label: '⚡ 均一 翰林四上 U10 統計圖表', url: 'https://www.junyiacademy.org/topics/h-m4a-c10' }
+        ],
+        'ex-m6': [
+          { label: '⚡ 均一 翰林四上全單元練習', url: 'https://www.junyiacademy.org/topics/h-m4a' }
+        ],
+        'ex-s1': [
+          { label: '💡 均一 聲光世界（光與反射）', url: 'https://www.junyiacademy.org/topics/ns-g4-03' },
+          { label: '🔋 均一 能源與節能', url: 'https://www.junyiacademy.org/topics/ns-g4-05' }
+        ],
+        'ex-s2': [
+          { label: '⚡ 均一 電路與能源（燈泡／串並聯）', url: 'https://www.junyiacademy.org/topics/ns-g4-05' }
+        ],
+        'ex-s3': [
+          { label: '🔬 均一 國小中年級自然總覽', url: 'https://www.junyiacademy.org/topics/ns-ele-mid' },
+          { label: '🎬 南一四上光與電路實驗', url: 'https://www.youtube.com/results?search_query=%E5%8D%97%E4%B8%80+%E5%9B%9B%E4%B8%8A+%E8%87%AA%E7%84%B6+%E9%9B%BB%E8%B7%AF+%E5%85%89%E5%92%8C%E8%83%BD%E6%BA%90' }
+        ],
+        'ex-so1': [
+          { label: '🏮 學習吧 康軒四上社會', url: 'https://www.learnmode.net/course/592082/content' },
+          { label: '🌏 均一 國小四年級社會', url: 'https://www.junyiacademy.org/topics/coocele-t4' }
+        ],
+        'ex-so2': [
+          { label: '🏮 學習吧 康軒四上社會', url: 'https://www.learnmode.net/course/592082/content' },
+          { label: '🎬 家鄉作息與節慶導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%9B%9B%E4%B8%8A+%E7%A4%BE%E6%9C%83+%E5%AE%B6%E9%84%89%E7%9A%84%E4%BD%9C%E6%81%AF+%E7%AF%80%E6%85%B6' }
+        ],
+        'ex-so3': [
+          { label: '🌏 均一 國小四年級社會總複習', url: 'https://www.junyiacademy.org/topics/coocele-t4' }
+        ],
+        'ex-e1': [
+          { label: '🔤 均一 Here We Go 3（U3 單字發音）', url: 'https://www.junyiacademy.org/topics/h-hwg-3' },
+          { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
+        ],
+        'ex-e2': [
+          { label: '🔤 均一 Here We Go 3（U4 單字發音）', url: 'https://www.junyiacademy.org/topics/h-hwg-3' },
+          { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
+        ],
+        'ex-e3': [
+          { label: '🔤 均一 Here We Go 3 全冊', url: 'https://www.junyiacademy.org/topics/h-hwg-3' },
+          { label: '🎧 Cool English 酷英網', url: 'https://www.coolenglish.edu.tw/' }
+        ]
+      };
+
+      function getContactBookResourceLinks(title) {
+        const t = String(title || '');
+        const links = [];
+        if (/國乙|國習|國十|聽寫|句子|奇幻旋律/.test(t)) {
+          links.push({ label: '🎬 國十導讀', url: 'https://www.youtube.com/watch?v=NKeFt57SAuQ' });
+          links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
+        }
+        if (/數習|數八|併式|翰林數學/.test(t)) {
+          links.push({ label: '⚡ 均一 數學U8併式', url: 'https://www.junyiacademy.org/topics/h-m4a-c08' });
+        }
+        if (/自然/.test(t)) {
+          links.push({ label: '🔬 均一 中年級自然', url: 'https://www.junyiacademy.org/topics/ns-ele-mid' });
+        }
+        if (/社會/.test(t)) {
+          links.push({ label: '🌏 均一 四年級社會', url: 'https://www.junyiacademy.org/topics/coocele-t4' });
+        }
+        if (/HWG3|英語|英文/.test(t)) {
+          links.push({ label: '🔤 均一 HWG3', url: 'https://www.junyiacademy.org/topics/h-hwg-3' });
+        }
+        return links;
+      }
+
+      // YMCA Dolphin Red / Yellow / Blue / Level-8 Promotion Coin Bonus
+      const SWIM_PROMO_COINS = 600;
+
       function createDefaultNodes() {
         return [
           { id: 'core', parentId: null, kind: 'core', title: '梓宸宇宙核心', type: 'star', progress: 0, xp: 0, weight: 1, note: 'IQ 145 超能訓練家！用清晰系統收服學業、音樂、運動與夢想！', x: 0, y: 0 },
@@ -1403,7 +1532,7 @@
           { id: 'hub-school', parentId: 'core', kind: 'hub', title: '⚡ 學業主線星 (×2.5)', type: 'electric', progress: 0, xp: 0, weight: 2.5, note: '最高權重！目標：1/8–1/9 期末考前三名。完成「帶回→寫完→裝包繳交」立刻解鎖 Switch！', x: -280, y: -155 },
           { id: 'hub-music',  parentId: 'core', kind: 'hub', title: '🎻 弦樂鋼琴星', type: 'fire', progress: 0, xp: 0, weight: 1.5, note: '週一鋼琴、週二弦樂團練、週六弦樂個練！衝刺3月全國賽＆追上梓庭姐姐當第一部首席！', x: 280, y: -155 },
           { id: 'hub-lang',   parentId: 'core', kind: 'hub', title: '🌍 英語資優星', type: 'star', progress: 0, xp: 0, weight: 1.2, note: '週三五思奇美語、週二～五資優班、線上英文對話＋魔方/積木探索！', x: 0, y: -265 },
-          { id: 'hub-sport',  parentId: 'core', kind: 'hub', title: '🏊 體能晉級星', type: 'water', progress: 0, xp: 0, weight: 1.2, note: '週三晚游泳蝶式 7→8 級、週四體操課新動作、挑戰田徑隊！', x: 270, y: 170 },
+          { id: 'hub-sport',  parentId: 'core', kind: 'hub', title: '🏊 體能晉級星', type: 'water', progress: 0, xp: 0, weight: 1.2, note: '週三晚游泳海豚班(紅/黃/藍各+600幣)、週四體操課、每日跳繩100下或吊環單槓吊10秒！', x: 270, y: 170 },
           { id: 'hub-life',   parentId: 'core', kind: 'hub', title: '🌿 裝備與協作星', type: 'grass', progress: 0, xp: 0, weight: 1.8, note: '生活習慣自動導航＋寶可夢雙打同理心技能！', x: -270, y: 170 },
 
           // ⚡ Schoolwork Tasks (High Weight! 3-Step Anti-Forget Chain)
@@ -1422,10 +1551,10 @@
           { id: 't-gifted', parentId: 'hub-lang', kind: 'task', title: '資優班抽離課＆思考筆記(二～五)', type: 'star', progress: 0, xp: 30, weight: 1.2, scheduleDays: ['2', '3', '4', '5'], note: '丹鳳四優從原班抽離去資優班：週二早修情意｜週三第2節數感生活｜週四早修領導＋第2節資訊文書｜週五早修情意＋第4節世界探索！回原班記得補對黑板作業，別把東西漏在資優教室喔！', x: 0, y: -455 },
           { id: 't-cube',   parentId: 'hub-lang', kind: 'task', title: '魔方破秒 / 積木創意實驗', type: 'star', progress: 0, xp: 20, weight: 1.0, scheduleDays: ['6', '0'], note: '目前魔方紀錄 1分30秒(90秒)！作業寫完後挑戰刷新紀錄！', x: 185, y: -415 },
 
-          // 🏊 Sports Tasks (Wed Night Swim, Thu Gymnastics, Track)
-          { id: 't-swim',  parentId: 'hub-sport', kind: 'task', title: '週三晚YMCA海豚班(7→8級)', type: 'water', progress: 0, xp: 35, weight: 1.2, scheduleDays: ['3'], note: '台北士林／新生 YMCA 體系 7 級海豚班！每週三晚上專攻蝶式打水、單臂蝶與基礎蝶式，目標晉級 8 級！', x: 495, y: 120 },
+          // 🏊 Sports Tasks (Wed Night Swim, Thu Gymnastics, Daily Jump Rope / Bar Hang)
+          { id: 't-swim',  parentId: 'hub-sport', kind: 'task', title: '週三晚YMCA海豚班(紅黃藍各+600幣)', type: 'water', progress: 0, xp: 35, weight: 1.2, scheduleDays: ['3'], note: '台北士林／新生 YMCA 體系 7 級海豚班！每通過海豚紅／黃／藍章或晉級 8 級，立即獎勵 +600 聯盟幣！', x: 495, y: 120 },
           { id: 't-gym',   parentId: 'hub-sport', kind: 'task', title: '週四體操課・解鎖新動作', type: 'water', progress: 0, xp: 30, weight: 1.2, scheduleDays: ['4'], note: '每週四最喜歡的體操課！享受翻滾並挑戰解鎖一個新動作。', x: 475, y: 250 },
-          { id: 't-track', parentId: 'hub-sport', kind: 'task', title: '田徑衝刺 / 跳繩體能 10 分', type: 'water', progress: 0, xp: 25, weight: 1.0, note: '練腿力與心肺，像梓庭姐姐一樣挑戰進入田徑隊！', x: 320, y: 335 },
+          { id: 't-track', parentId: 'hub-sport', kind: 'task', title: '每日體能：跳繩100下 或 吊環單槓吊10秒', type: 'water', progress: 0, xp: 25, weight: 1.0, note: '每天二選一：跳繩 100 下，或是吊環／單槓懸吊 10 秒！強化握力、核心與腿力，挑戰進入田徑隊！', x: 320, y: 335 },
 
           // 🌿 Life Habits & Social Empathy Tasks
           { id: 't-gear',  parentId: 'hub-life', kind: 'task', title: '回家裝備歸位＋聯絡簿簽名', type: 'grass', progress: 0, xp: 35, weight: 1.8, note: '餐袋、水壺、聯絡簿、樂器譜一回家就放定點，不亂丟！', x: -495, y: 120 },
@@ -1460,12 +1589,12 @@
             violinStage: 2,
             swimLevel: 7,
             swimSubBadge: '紅',
-            swimNote: '台北士林／新生 YMCA 體系：週三晚 7 級海豚班（專練蝶式），衝刺晉級 8 級！',
+            swimNote: '台北士林／新生 YMCA 體系：週三晚 7 級海豚班（專練蝶式），每通過海豚紅／黃／藍晉級或升 8 級，立即獎勵 +600 聯盟幣！',
             swimSkills: [
-              { id: 'sw-1', name: '海豚紅：蝶腳 25m（含換氣）＋蛙式 25m', done: false },
-              { id: 'sw-2', name: '海豚黃：單臂蝶式＋基礎跳水', done: false },
-              { id: 'sw-3', name: '海豚藍：捷仰 100m＋基礎蝶式完整動作', done: false },
-              { id: 'sw-4', name: '🎯 晉級 8 級：蝶式 25m＋蛙式 50m 含轉身', done: false }
+              { id: 'sw-1', name: '海豚紅：蝶腳 25m（含換氣）＋蛙式 25m', done: false, rewardClaimed: false },
+              { id: 'sw-2', name: '海豚黃：單臂蝶式＋基礎跳水', done: false, rewardClaimed: false },
+              { id: 'sw-3', name: '海豚藍：捷仰 100m＋基礎蝶式完整動作', done: false, rewardClaimed: false },
+              { id: 'sw-4', name: '🎯 晉級 8 級：蝶式 25m＋蛙式 50m 含轉身', done: false, rewardClaimed: false }
             ],
             cubeBestSec: 90,
             cubeHistory: [{ date: '起始紀錄', sec: 90 }],
@@ -1489,6 +1618,38 @@
         };
       }
 
+      function migrateLegacyDefaults(targetState, baseState) {
+        if (!targetState || !Array.isArray(targetState.nodes)) return;
+        const upgrades = {
+          't-gifted': {
+            oldTitle: '資優班任務＆思考筆記(二～五)',
+            oldNote: '週二、三、四、五資優班！把課堂靈感與作業帶回家整理好，別漏在資優教室喔！'
+          },
+          't-swim': {
+            oldTitle: '週三晚YMCA海豚班(7→8級)',
+            oldNote: '台北士林／新生 YMCA 體系 7 級海豚班！每週三晚上專攻蝶式打水、單臂蝶與基礎蝶式，目標晉級 8 級！'
+          },
+          't-track': {
+            oldTitle: '田徑衝刺 / 跳繩體能 10 分',
+            oldNote: '練腿力與心肺，像梓庭姐姐一樣挑戰進入田徑隊！'
+          },
+          'hub-sport': {
+            oldTitle: null,
+            oldNote: '週三晚游泳蝶式 7→8 級、週四體操課新動作、挑戰田徑隊！'
+          }
+        };
+        Object.keys(upgrades).forEach(id => {
+          const saved = targetState.nodes.find(n => n.id === id);
+          const def = baseState.nodes.find(n => n.id === id);
+          if (!saved || !def) return;
+          if (upgrades[id].oldTitle && saved.title === upgrades[id].oldTitle) saved.title = def.title;
+          if (upgrades[id].oldNote && saved.note === upgrades[id].oldNote) saved.note = def.note;
+        });
+        if (targetState.milestones && targetState.milestones.swimNote === '台北士林／新生 YMCA 體系：週三晚 7 級海豚班（專練蝶式），衝刺晉級 8 級！') {
+          targetState.milestones.swimNote = baseState.milestones.swimNote;
+        }
+      }
+
       function loadState() {
         try {
           const rawV5 = localStorage.getItem(STORAGE_KEY);
@@ -1498,12 +1659,7 @@
               const base = createDefaultState();
               const out = Object.assign(base, parsed);
               out.milestones = Object.assign(base.milestones, parsed.milestones || {});
-              const savedGifted = out.nodes.find(n => n.id === 't-gifted');
-              const defaultGifted = base.nodes.find(n => n.id === 't-gifted');
-              if (savedGifted && defaultGifted) {
-                if (savedGifted.title === '資優班任務＆思考筆記(二～五)') savedGifted.title = defaultGifted.title;
-                if (savedGifted.note === '週二、三、四、五資優班！把課堂靈感與作業帶回家整理好，別漏在資優教室喔！') savedGifted.note = defaultGifted.note;
-              }
+              migrateLegacyDefaults(out, base);
               return out;
             }
           }
@@ -1666,12 +1822,7 @@
             if (remoteData[k] !== undefined) state[k] = remoteData[k];
           });
           state.milestones = Object.assign(base.milestones, state.milestones || {});
-          const savedGifted = state.nodes.find(n => n.id === 't-gifted');
-          const defaultGifted = base.nodes.find(n => n.id === 't-gifted');
-          if (savedGifted && defaultGifted) {
-            if (savedGifted.title === '資優班任務＆思考筆記(二～五)') savedGifted.title = defaultGifted.title;
-            if (savedGifted.note === '週二、三、四、五資優班！把課堂靈感與作業帶回家整理好，別漏在資優教室喔！') savedGifted.note = defaultGifted.note;
-          }
+          migrateLegacyDefaults(state, base);
           syncContactBookToSchoolNodes();
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           if (updatedAt) lastCloudUpdatedAt = updatedAt;
@@ -2836,35 +2987,47 @@
         const cb = state.contactBook[dayKey] || state.contactBook['1'];
         const container = document.getElementById('plannerContainer');
 
-        const cbRows = cb.items.map(item => `
+        const cbRows = cb.items.map(item => {
+          const cbLinks = getContactBookResourceLinks(item.title);
+          const cbLinksHtml = cbLinks.length > 0
+            ? `<div class="resource-link-row" style="margin-top:0;">${cbLinks.map(l => `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`
+            : '';
+          return `
           <div style="padding:12px; border-radius:12px; background:var(--background, #071124); border:1px solid var(--border, rgba(148,163,184,0.2)); display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <span style="font-size:14.5px; font-weight:800; ${item.brought && item.done && item.packed ? 'color:#4ade80;' : ''}">${item.title}</span>
-              <span style="font-size:12px; font-weight:700; color:${item.brought && item.done && item.packed ? '#4ade80' : '#facc15'};">
+              <span style="font-size:12px; font-weight:700; white-space:nowrap; color:${item.brought && item.done && item.packed ? '#4ade80' : '#facc15'};">
                 ${item.brought && item.done && item.packed ? '🔴 完整收服' : '進行中'}
               </span>
             </div>
+            ${cbLinksHtml}
             <div class="tri-step-row">
               <button class="tri-btn ${item.brought ? 'done' : ''}" data-cb-toggle="${item.id}:brought">${item.brought ? '✓' : '🎒'} ① 帶回家</button>
               <button class="tri-btn ${item.done ? 'done' : ''}" data-cb-toggle="${item.id}:done">${item.done ? '✓' : '✏️'} ② 寫完檢查</button>
               <button class="tri-btn ${item.packed ? 'done' : ''}" data-cb-toggle="${item.id}:packed">${item.packed ? '✓' : '📤'} ③ 裝包繳交</button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         const roadmapHtml = state.examRoadmap.map((subj, sIdx) => {
           const mastered = subj.units.filter(u => u.level === 2).length;
           const pct = Math.round((subj.units.reduce((a, u) => a + u.level, 0) / (subj.units.length * 2)) * 100);
           const unitPills = subj.units.map(u => {
             const badge = u.level === 2
-              ? `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; background:rgba(34,197,94,0.22); color:#4ade80;">✓ 滿分把握</span>`
+              ? `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; flex-shrink:0; background:rgba(34,197,94,0.22); color:#4ade80;">✓ 滿分把握</span>`
               : (u.level === 1
-                ? `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; background:rgba(250,204,21,0.2); color:#facc15;">⚡ 複習中</span>`
-                : `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; background:rgba(148,163,184,0.18); color:#94a3b8;">○ 未開始</span>`);
-            return `<div class="unit-pill" data-unit-cycle="${sIdx}:${u.id}">
-              <div style="min-width:0;">
+                ? `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; flex-shrink:0; background:rgba(250,204,21,0.2); color:#facc15;">⚡ 複習中</span>`
+                : `<span style="padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap; flex-shrink:0; background:rgba(148,163,184,0.18); color:#94a3b8;">○ 未開始</span>`);
+            const links = EXAM_UNIT_RESOURCES[u.id] || [];
+            const linksHtml = links.length > 0
+              ? `<div class="resource-link-row">${links.map(l => `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`).join('')}</div>`
+              : '';
+            return `<div class="unit-pill" data-unit-cycle="${sIdx}:${u.id}" style="align-items:flex-start;">
+              <div style="min-width:0; flex:1;">
                 <div style="font-size:13.5px; font-weight:800;">${u.name}</div>
-                <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">進度排程：${u.week}</div>
+                <div style="font-size:12px; color:var(--muted-foreground, #94a3b8); margin-top:2px;">進度排程：${u.week}</div>
+                ${linksHtml}
               </div>
               ${badge}
             </div>`;
@@ -3096,7 +3259,7 @@
             <div class="section-card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                 <h3 style="margin:0; font-size:16px; font-weight:800; color:#38bdf8;">🐬 士林／新生 YMCA：${m.swimLevel === 7 ? '7級 海豚班' : m.swimLevel + '級'}（${m.swimSubBadge || '紅'}章）</h3>
-                <span style="font-size:12px; font-weight:800; color:#7dd3fc;">目標：晉級 8 級 🎯</span>
+                <span style="padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:800; background:rgba(250,204,21,0.18); border:1px solid rgba(250,204,21,0.42); color:#fde047;">🪙 紅/黃/藍晉級各 +${SWIM_PROMO_COINS} 幣</span>
               </div>
               <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1);">${m.swimNote}</div>
               <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -3124,19 +3287,28 @@
               </div>
               <div style="display:flex; flex-direction:column; gap:6px; margin-top:2px;">
                 ${(m.swimSkills || []).map(sk => `
-                  <button class="tri-btn ${sk.done ? 'done' : ''}" data-swim-skill="${sk.id}" style="justify-content:flex-start; padding:7px 10px; min-height:36px;">
-                    ${sk.done ? '✓' : '🐬'} ${sk.name}
+                  <button class="tri-btn ${sk.done ? 'done' : ''}" data-swim-skill="${sk.id}" style="justify-content:space-between; text-align:left; padding:8px 10px; min-height:38px; gap:8px;">
+                    <span>${sk.done ? '✓' : '🐬'} ${sk.name}</span>
+                    <span style="white-space:nowrap; font-size:11.5px; font-weight:900; padding:2px 8px; border-radius:999px; background:${sk.rewardClaimed ? 'rgba(34,197,94,0.2)' : 'rgba(250,204,21,0.2)'}; color:${sk.rewardClaimed ? '#4ade80' : '#facc15'};">
+                      ${sk.rewardClaimed ? `✓ 已領 ${SWIM_PROMO_COINS}幣` : `🪙 +${SWIM_PROMO_COINS}幣`}
+                    </span>
                   </button>
                 `).join('')}
               </div>
             </div>
 
             <div class="section-card">
-              <h3 style="margin:0; font-size:16px; font-weight:800; color:#4ade80;">🤸 體操新動作＆🏃 挑戰田徑隊（追隨姐姐腳步！）</h3>
+              <h3 style="margin:0; font-size:16px; font-weight:800; color:#4ade80;">🤸 體操新動作＆🪢 每日體能訓練（挑戰田徑隊！）</h3>
               <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px;">${gymList}</div>
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:4px;">
-                <span style="font-size:13px; font-weight:700;">🏃 本週田徑體能訓練次數：${m.trackRunsThisWeek} 次</span>
-                <button id="btnAddTrackRun" class="secondary-btn" style="min-height:34px; padding:4px 10px;">＋ 記錄跑一次 (+10幣)</button>
+              <div style="padding:10px; border-radius:11px; background:var(--background, #071124); border:1px solid rgba(74,222,128,0.3); display:flex; flex-direction:column; gap:8px; margin-top:2px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span style="font-size:13px; font-weight:800; color:#86efac;">🔥 每日體能（二選一）：跳繩 100 下 ／ 吊環單槓吊 10 秒</span>
+                  <span style="font-size:12.5px; font-weight:800; color:#facc15;">本週已完成：${m.trackRunsThisWeek} 次</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+                  <button class="secondary-btn" data-fitness-log="rope" style="min-height:38px; padding:6px 10px; border-color:rgba(56,189,248,0.45); color:#7dd3fc;">🪢 跳繩 100 下 (+10幣)</button>
+                  <button class="secondary-btn" data-fitness-log="bar" style="min-height:38px; padding:6px 10px; border-color:rgba(74,222,128,0.45); color:#86efac;">🤸 吊環/單槓吊 10 秒 (+10幣)</button>
+                </div>
               </div>
             </div>
           </div>
@@ -3614,6 +3786,8 @@
 
       // Planner View Delegated Events
       document.getElementById('plannerContainer').addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+
         const giftedDayCard = e.target.closest('[data-gifted-day]');
         if (giftedDayCard) {
           state.selectedDay = giftedDayCard.dataset.giftedDay;
@@ -3678,7 +3852,7 @@
 
       // Rewards & Milestones View Delegated Events
       document.getElementById('rewardsContainer').addEventListener('click', (e) => {
-        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-badge], [data-swim-skill], [data-gym-toggle], #btnLogCube, #btnAddTrackRun');
+        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-badge], [data-swim-skill], [data-gym-toggle], #btnLogCube, [data-fitness-log]');
         if (actionable && !requireEdit()) return;
 
         if (e.target.id === 'btnQuickSettleFromRewards') {
@@ -3745,10 +3919,17 @@
           const sk = (state.milestones.swimSkills || []).find(x => x.id === skBtn.dataset.swimSkill);
           if (sk) {
             sk.done = !sk.done;
+            const stageTitle = (sk.name || '').split('：')[0];
             if (sk.done) {
-              state.walletPoints += 15;
-              playTone('capture');
-              showToast(`🐬 解鎖 YMCA 蝶式檢定項目！額外獎勵 +15 聯盟幣！`);
+              if (!sk.rewardClaimed) {
+                sk.rewardClaimed = true;
+                state.walletPoints += SWIM_PROMO_COINS;
+                playTone('evolve');
+                showToast(`🐬 恭喜通過【${stageTitle}】晉級！立即獎勵 🪙 +${SWIM_PROMO_COINS} 聯盟幣！`);
+              } else {
+                playTone('capture');
+                showToast(`🐬 【${stageTitle}】已標記完成（${SWIM_PROMO_COINS} 聯盟幣已入帳）`);
+              }
             } else {
               playTone('click');
             }
@@ -3793,14 +3974,19 @@
           return;
         }
 
-        if (e.target.id === 'btnAddTrackRun') {
+        const fitBtn = e.target.closest('[data-fitness-log]');
+        if (fitBtn) {
+          const kind = fitBtn.dataset.fitnessLog;
+          const label = kind === 'bar' ? '🤸 吊環／單槓吊 10 秒' : '🪢 跳繩 100 下';
           state.milestones.trackRunsThisWeek = (state.milestones.trackRunsThisWeek || 0) + 1;
           state.walletPoints += 10;
+          const trackNode = state.nodes.find(n => n.id === 't-track');
+          if (trackNode && trackNode.progress < 100) trackNode.progress = 100;
           saveState();
-          updateHUD(false);
+          updateHUD(true);
           renderRewardsView();
           playTone('capture');
-          showToast('🏃 田徑體能＋1！朝田徑隊邁進，獎勵 +10 聯盟幣！');
+          showToast(`${label} 達成！每日體能點亮＋額外獎勵 +10 聯盟幣！`);
         }
       });
 
