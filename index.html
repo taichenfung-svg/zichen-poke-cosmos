@@ -9,6 +9,7 @@
   <title>梓宸的寶可夢宇宙・每日神經網路系統</title>
   <meta name="description" content="專為梓宸設計的寶可夢宇宙心智圖、權重神經網路、聯絡簿三部曲、期末考衝刺進度與每週獎勵兌換系統，支援 iPad 觸控操作。" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -789,6 +790,7 @@
       </nav>
 
       <div class="hud-actions">
+        <button id="btnSyncStatus" class="icon-btn" title="點擊立即從雲端重新同步最新進度">☁️ 連線中...</button>
         <button id="btnAuth" class="icon-btn" title="切換家族授權登入或唯讀檢視模式">👁️ 僅檢視・登入</button>
         <button id="btnAddTask" class="icon-btn primary">＋ 新增任務</button>
         <button id="btnLinkMode" class="icon-btn" title="建立大腦神經突觸連線">🔗 連突觸</button>
@@ -1046,31 +1048,41 @@
     </div>
   </div>
 
-  <!-- Family Account & View-Only Access Modal -->
+  <!-- Family Account & Cloud Sync Auth Modal -->
   <div id="authModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h2 style="margin:0; font-size:18px; font-weight:800;">🔐 家族編輯權限＆Google 帳號驗證</h2>
+        <h2 style="margin:0; font-size:18px; font-weight:800;">🔐 家族編輯權限＆雲端即時同步登入</h2>
         <button class="secondary-btn" data-close="authModal" style="min-height:32px; padding:4px 10px;">✕</button>
       </div>
 
       <div id="authStatusBox" style="padding:12px; border-radius:12px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.32); font-size:13px; line-height:1.55;"></div>
 
       <div>
-        <span class="field-label">✅ 已授權可編輯家族帳號白名單（非名單內皆為「只能檢視、不能修改」）</span>
+        <span class="field-label">✅ 已授權可編輯家族帳號白名單（非名單內皆為「唯讀檢視、無法寫入雲端」）</span>
         <div id="allowlistDisplay" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
 
-      <div id="authLoginBox" style="display:flex; flex-direction:column; gap:8px;">
-        <label class="field-label" for="authEmailInput" style="margin:0;">輸入授權家族 Gmail 啟用編輯模式（雲端 OAuth 部署後將改為一鍵 Google 登入）</label>
+      <div id="authLoginBox" style="display:flex; flex-direction:column; gap:10px; padding:12px; border-radius:12px; background:var(--background, #071124); border:1px solid var(--border, rgba(148,163,184,0.24));">
+        <label class="field-label" for="authEmailInput" style="margin:0;">步驟 1：選擇上方帳號或輸入家族 Gmail，寄送登入驗證碼</label>
         <div style="display:flex; gap:8px;">
-          <input id="authEmailInput" class="text-input" type="email" placeholder="例如：chihlin1004@gmail.com" />
-          <button id="btnAuthEmailLogin" class="primary-btn" style="white-space:nowrap;">驗證登入</button>
+          <input id="authEmailInput" class="text-input" type="email" placeholder="例如：taitzuchen0827@gmail.com" />
+          <button id="btnAuthEmailLogin" class="primary-btn" style="white-space:nowrap;">📧 寄送驗證碼</button>
+        </div>
+
+        <div id="authOtpBox" style="display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.28);">
+          <label class="field-label" for="authOtpInput" style="margin:0; color:#4ade80;">步驟 2：輸入 Gmail 收到的 6 位數驗證碼（在 iPad 桌面開啟時直接輸入即可，免跳出 App！）</label>
+          <div style="display:flex; gap:8px;">
+            <input id="authOtpInput" class="text-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="請輸入信中的驗證碼（例：123456）" />
+            <button id="btnVerifyOtp" class="primary-btn" style="white-space:nowrap; background:#22c55e; color:#052e16;">✅ 驗證登入</button>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted-foreground, #94a3b8);">💡 電腦端也可以直接點擊信中的登入連結；驗證一次後 iPad 與電腦會自動長期保持登入與即時同步！</div>
         </div>
       </div>
 
       <div style="display:flex; gap:8px;">
-        <button id="btnSwitchViewOnly" class="secondary-btn" style="flex:1;">👁️ 切換為訪客唯讀檢視模式</button>
+        <button id="btnForcePullCloud" class="secondary-btn" style="flex:1;">🔄 立即從雲端拉取最新進度</button>
+        <button id="btnSwitchViewOnly" class="secondary-btn" style="flex:1;">👁️ 登出／唯讀模式</button>
       </div>
     </div>
   </div>
@@ -1094,17 +1106,46 @@
         { email: 'daiting1029@gmail.com',    role: '🎻 梓庭姐姐（備用帳號）' }
       ];
 
-      // Cloud OAuth & Realtime Sync config (populated automatically when Supabase/Firebase is connected)
+      // Cloud Auth & Realtime Sync config (Supabase)
       const CLOUD_CONFIG = {
-        provider: null, // 'supabase' when connected
-        supabaseUrl: '',
-        supabaseAnonKey: ''
+        provider: 'supabase',
+        supabaseUrl: 'https://pbrpsuqkoieazrrsevxp.supabase.co',
+        supabaseAnonKey: 'sb_publishable_No7koCbKrrNC5G0-3oKpvA_IFzC-utk',
+        rowId: 'zichen-main',
+        redirectUrl: 'https://taichenfung-svg.github.io/zichen-poke-cosmos/'
       };
 
+      const sbClient = (
+        CLOUD_CONFIG.provider === 'supabase' &&
+        CLOUD_CONFIG.supabaseUrl &&
+        CLOUD_CONFIG.supabaseAnonKey &&
+        window.supabase &&
+        typeof window.supabase.createClient === 'function'
+      )
+        ? window.supabase.createClient(CLOUD_CONFIG.supabaseUrl, CLOUD_CONFIG.supabaseAnonKey, {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true
+            }
+          })
+        : null;
+
+      const deviceClientId = 'dev-' + Math.random().toString(36).slice(2, 10);
+      let cloudSession = null;
+      let cloudSyncState = sbClient ? 'connecting' : 'local'; // 'connecting' | 'synced' | 'syncing' | 'readonly' | 'permission_error' | 'offline' | 'local'
+      let cloudRealtimeChannel = null;
+      let cloudPushTimer = null;
+      let isApplyingRemote = false;
+      let lastCloudUpdatedAt = null;
+      let pendingOtpEmail = '';
+
       let currentUserEmail = '';
-      try {
-        currentUserEmail = (localStorage.getItem(AUTH_STORAGE_KEY) || '').trim().toLowerCase();
-      } catch (e) {}
+      if (!sbClient) {
+        try {
+          currentUserEmail = (localStorage.getItem(AUTH_STORAGE_KEY) || '').trim().toLowerCase();
+        } catch (e) {}
+      }
 
       function getEditorProfile(email) {
         const clean = (email || '').trim().toLowerCase();
@@ -1112,12 +1153,16 @@
       }
 
       function canEdit() {
+        if (sbClient) {
+          const email = (cloudSession?.user?.email || '').trim().toLowerCase();
+          return Boolean(email && getEditorProfile(email));
+        }
         return Boolean(getEditorProfile(currentUserEmail));
       }
 
       function requireEdit(openPrompt = true) {
         if (canEdit()) return true;
-        showToast('👁️ 目前為唯讀檢視模式，僅授權家族 Google 帳號可修改！');
+        showToast('👁️ 目前為唯讀檢視模式，請以授權家族 Gmail 驗證登入後即可編輯並雲端同步！');
         if (openPrompt) openAuthModal();
         return false;
       }
@@ -1578,10 +1623,256 @@
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2700);
       }
 
-      function saveState() {
+      const SHARED_STATE_KEYS = [
+        'trainerName', 'partnerId', 'streakDays', 'walletPoints',
+        'weeklyScores', 'settledDays', 'nodes', 'synapses',
+        'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog'
+      ];
+
+      function buildCloudPayload() {
+        const payload = { _lastWriter: deviceClientId, _clientTs: Date.now() };
+        SHARED_STATE_KEYS.forEach(k => { payload[k] = state[k]; });
+        return payload;
+      }
+
+      function updateSyncUI() {
+        const btn = document.getElementById('btnSyncStatus');
+        if (!btn) return;
+        const map = {
+          connecting:       { text: '☁️ 連線中...',     border: 'rgba(148,163,184,0.35)', bg: 'rgba(30,41,59,0.55)',   color: '#cbd5e1' },
+          syncing:          { text: '☁️ 同步中...',     border: '#f59e0b',                bg: 'rgba(245,158,11,0.18)', color: '#fde047' },
+          synced:           canEdit()
+            ? { text: '☁️ 雲端即時同步', border: '#22c55e', bg: 'rgba(34,197,94,0.18)',  color: '#4ade80' }
+            : { text: '☁️ 雲端同步(唯讀)', border: '#38bdf8', bg: 'rgba(56,189,248,0.16)', color: '#7dd3fc' },
+          permission_error: { text: '⚠️ 雲端權限待開通', border: '#ef4444',                bg: 'rgba(239,68,68,0.2)',   color: '#fca5a5' },
+          offline:          { text: '☁️ 離線(本機暫存)', border: '#f59e0b',                bg: 'rgba(245,158,11,0.16)', color: '#fdba74' },
+          local:            { text: '💾 本機模式',      border: 'rgba(148,163,184,0.35)', bg: 'rgba(30,41,59,0.55)',   color: '#cbd5e1' }
+        };
+        const cfg = map[cloudSyncState] || map.local;
+        btn.textContent = cfg.text;
+        btn.style.borderColor = cfg.border;
+        btn.style.backgroundColor = cfg.bg;
+        btn.style.color = cfg.color;
+      }
+
+      function applyRemoteState(remoteData, updatedBy = '', updatedAt = null, showNotice = false) {
+        if (!remoteData || !Array.isArray(remoteData.nodes)) return;
+        if (remoteData._lastWriter === deviceClientId && updatedAt && updatedAt === lastCloudUpdatedAt) return;
+
+        isApplyingRemote = true;
+        try {
+          const base = createDefaultState();
+          SHARED_STATE_KEYS.forEach(k => {
+            if (remoteData[k] !== undefined) state[k] = remoteData[k];
+          });
+          state.milestones = Object.assign(base.milestones, state.milestones || {});
+          const savedGifted = state.nodes.find(n => n.id === 't-gifted');
+          const defaultGifted = base.nodes.find(n => n.id === 't-gifted');
+          if (savedGifted && defaultGifted) {
+            if (savedGifted.title === '資優班任務＆思考筆記(二～五)') savedGifted.title = defaultGifted.title;
+            if (savedGifted.note === '週二、三、四、五資優班！把課堂靈感與作業帶回家整理好，別漏在資優教室喔！') savedGifted.note = defaultGifted.note;
+          }
+          syncContactBookToSchoolNodes();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          if (updatedAt) lastCloudUpdatedAt = updatedAt;
+
+          updateHUD(false);
+          updateHintBanner();
+          if (selectedNodeId) renderInspector();
+          if (state.viewMode === 'planner') renderPlannerView();
+          if (state.viewMode === 'rewards') renderRewardsView();
+          if (state.viewMode === 'list') renderListView();
+
+          if (showNotice && remoteData._lastWriter !== deviceClientId) {
+            const prof = getEditorProfile(updatedBy);
+            const who = prof ? prof.role.split('（')[0] : (updatedBy || '家族成員');
+            showToast(`☁️ 已即時同步最新進度（由 ${who} 更新）`);
+          }
+        } finally {
+          isApplyingRemote = false;
+        }
+      }
+
+      async function pushCloudStateNow() {
+        if (!sbClient || !canEdit() || isApplyingRemote) return;
+        cloudSyncState = 'syncing';
+        updateSyncUI();
+        try {
+          const { data, error } = await sbClient
+            .from('cosmos_state')
+            .upsert({
+              id: CLOUD_CONFIG.rowId,
+              state: buildCloudPayload(),
+              updated_by: currentUserEmail,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'id' })
+            .select('updated_at')
+            .maybeSingle();
+
+          if (error) {
+            if (error.code === '42501') {
+              cloudSyncState = 'permission_error';
+              updateSyncUI();
+              showToast('⚠️ 雲端寫入被拒（請確認已用家族白名單信箱登入且已執行 GRANT SQL）');
+            } else {
+              cloudSyncState = 'offline';
+              updateSyncUI();
+            }
+            return;
+          }
+          lastCloudUpdatedAt = data?.updated_at || new Date().toISOString();
+          cloudSyncState = 'synced';
+          updateSyncUI();
+        } catch (e) {
+          cloudSyncState = 'offline';
+          updateSyncUI();
+        }
+      }
+
+      function scheduleCloudPush(immediate = false) {
+        if (!sbClient || !canEdit() || isApplyingRemote) return;
+        clearTimeout(cloudPushTimer);
+        if (immediate) {
+          cloudPushTimer = null;
+          pushCloudStateNow();
+        } else {
+          cloudSyncState = 'syncing';
+          updateSyncUI();
+          cloudPushTimer = setTimeout(() => {
+            cloudPushTimer = null;
+            pushCloudStateNow();
+          }, 450);
+        }
+      }
+
+      async function pullCloudState(userTriggered = false) {
+        if (!sbClient) return false;
+        try {
+          const { data, error } = await sbClient
+            .from('cosmos_state')
+            .select('state, updated_by, updated_at')
+            .eq('id', CLOUD_CONFIG.rowId)
+            .maybeSingle();
+
+          if (error) {
+            if (error.code === '42501') {
+              cloudSyncState = 'permission_error';
+              updateSyncUI();
+              if (userTriggered) showToast('⚠️ Supabase 尚未開通讀取權限，請在 SQL Editor 執行 GRANT 指令！');
+            } else {
+              cloudSyncState = 'offline';
+              updateSyncUI();
+              if (userTriggered) showToast('⚠️ 無法連線至雲端資料庫，請稍後再試');
+            }
+            return false;
+          }
+
+          cloudSyncState = 'synced';
+          updateSyncUI();
+
+          if (data && data.state) {
+            applyRemoteState(data.state, data.updated_by, data.updated_at, userTriggered);
+            if (userTriggered && data.state._lastWriter === deviceClientId) {
+              showToast('☁️ 目前已是最新雲端版本！');
+            }
+          } else {
+            if (canEdit()) {
+              await pushCloudStateNow();
+              if (userTriggered) showToast('☁️ 已將本機星圖初始化並上傳至雲端！');
+            } else if (userTriggered) {
+              showToast('☁️ 雲端尚未建立初始資料，請先以家族帳號登入並同步一次');
+            }
+          }
+          return true;
+        } catch (e) {
+          cloudSyncState = 'offline';
+          updateSyncUI();
+          if (userTriggered) showToast('⚠️ 網路連線異常，目前顯示本機快取');
+          return false;
+        }
+      }
+
+      function subscribeCloudRealtime() {
+        if (!sbClient || cloudRealtimeChannel) return;
+        cloudRealtimeChannel = sbClient
+          .channel('zichen-cosmos-live')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'cosmos_state', filter: `id=eq.${CLOUD_CONFIG.rowId}` },
+            (payload) => {
+              const row = payload.new;
+              if (row && row.state) {
+                if (row.state._lastWriter === deviceClientId) return;
+                applyRemoteState(row.state, row.updated_by, row.updated_at, true);
+              }
+            }
+          )
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED' && cloudSyncState === 'connecting') {
+              cloudSyncState = 'synced';
+              updateSyncUI();
+            }
+          });
+      }
+
+      async function initSupabaseCloud() {
+        if (!sbClient) {
+          updateSyncUI();
+          return;
+        }
+        updateSyncUI();
+        try {
+          const { data } = await sbClient.auth.getSession();
+          cloudSession = data?.session || null;
+          currentUserEmail = (cloudSession?.user?.email || '').trim().toLowerCase();
+          updateAuthUI();
+          updateSyncUI();
+        } catch (e) {}
+
+        sbClient.auth.onAuthStateChange(async (event, session) => {
+          cloudSession = session || null;
+          currentUserEmail = (cloudSession?.user?.email || '').trim().toLowerCase();
+          updateAuthUI();
+          updateSyncUI();
+          if (selectedNodeId) renderInspector();
+          if (event === 'SIGNED_IN') {
+            pendingOtpEmail = '';
+            const otpBox = document.getElementById('authOtpBox');
+            if (otpBox) otpBox.style.display = 'none';
+            const prof = getEditorProfile(currentUserEmail);
+            if (prof) {
+              closeModal('authModal');
+              playTone('capture');
+              showToast(`☁️ 已登入 ${prof.role}！iPad 與電腦將自動即時同步`);
+              await pullCloudState(false);
+            } else {
+              showToast('🔒 此信箱不在家族白名單內，僅能唯讀檢視');
+            }
+          } else if (event === 'SIGNED_OUT') {
+            updateSyncUI();
+          }
+        });
+
+        await pullCloudState(false);
+        subscribeCloudRealtime();
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            pullCloudState(false);
+          } else if (cloudPushTimer && canEdit()) {
+            scheduleCloudPush(true);
+          }
+        });
+        window.addEventListener('pagehide', () => {
+          if (cloudPushTimer && canEdit()) scheduleCloudPush(true);
+        });
+      }
+
+      function saveState(syncToCloud = true) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
+        if (syncToCloud) scheduleCloudPush(false);
       }
 
       function getTaskNodes() { return state.nodes.filter(n => n.kind === 'task'); }
@@ -1721,7 +2012,7 @@
       function updateAuthUI() {
         const btn = document.getElementById('btnAuth');
         if (!btn) return;
-        const prof = getEditorProfile(currentUserEmail);
+        const prof = canEdit() ? getEditorProfile(currentUserEmail) : null;
         if (prof) {
           btn.textContent = `✏️ ${prof.role.split('（')[0]}・可編輯`;
           btn.style.borderColor = '#22c55e';
@@ -1733,35 +2024,38 @@
           btn.style.backgroundColor = 'var(--content, rgba(30, 41, 59, 0.55))';
           btn.style.color = 'var(--foreground, #f1f5f9)';
         }
+        updateSyncUI();
       }
 
       function openAuthModal() {
-        const prof = getEditorProfile(currentUserEmail);
+        const prof = canEdit() ? getEditorProfile(currentUserEmail) : null;
         const box = document.getElementById('authStatusBox');
         if (prof) {
           box.style.borderColor = 'rgba(34, 197, 94, 0.5)';
           box.style.background = 'rgba(34, 197, 94, 0.14)';
-          box.innerHTML = `<strong style="color:#4ade80;">✏️ 目前為授權編輯模式</strong><br />已登入帳號：<strong>${prof.email}</strong>（${prof.role}），可自由修改進度、聯絡簿與獎勵！`;
+          box.innerHTML = `<strong style="color:#4ade80;">✏️ 目前為雲端授權編輯模式</strong><br />已驗證登入：<strong>${prof.email}</strong>（${prof.role}），所有修改會即時同步至 iPad、電腦與手機！`;
         } else {
           box.style.borderColor = 'rgba(250, 204, 21, 0.45)';
           box.style.background = 'rgba(250, 204, 21, 0.12)';
-          box.innerHTML = `<strong style="color:#facc15;">👁️ 目前為訪客唯讀檢視模式</strong><br />未授權帳號只能瀏覽星系心智圖、神經網路與進度，無法修改任何資料。`;
+          box.innerHTML = `<strong style="color:#facc15;">👁️ 目前為唯讀檢視模式</strong><br />你可以即時查看最新雲端進度，但無法修改。請選取下方家族 Gmail 收取驗證碼登入即可編輯並跨裝置即時同步！`;
         }
 
         document.getElementById('allowlistDisplay').innerHTML = ALLOWED_EDITORS.map(a => {
-          const active = a.email.toLowerCase() === currentUserEmail;
+          const active = canEdit() && a.email.toLowerCase() === currentUserEmail;
           return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--background, #071124); border:1px solid ${active ? '#22c55e' : 'rgba(148,163,184,0.22)'};">
             <div style="min-width:0;">
               <div style="font-size:13px; font-weight:800;">${a.role}</div>
               <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">${a.email}</div>
             </div>
             <button type="button" class="${active ? 'secondary-btn' : 'primary-btn'}" data-quick-login="${a.email}" style="min-height:32px; padding:4px 10px; font-size:12px;">
-              ${active ? '✓ 使用中' : '切換登入'}
+              ${active ? '✓ 使用中' : (sbClient ? '寄驗證碼' : '切換登入')}
             </button>
           </div>`;
         }).join('');
 
-        document.getElementById('authEmailInput').value = currentUserEmail;
+        document.getElementById('authEmailInput').value = pendingOtpEmail || currentUserEmail || '';
+        const otpBox = document.getElementById('authOtpBox');
+        if (otpBox) otpBox.style.display = (sbClient && pendingOtpEmail && !canEdit()) ? 'flex' : 'none';
         openModal('authModal');
       }
 
@@ -2893,7 +3187,7 @@
       // View Switcher
       function setViewMode(mode) {
         state.viewMode = mode;
-        saveState();
+        saveState(false);
         document.querySelectorAll('.seg-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
         stageWrap.style.display = (mode === 'mindmap' || mode === 'neural') ? 'block' : 'none';
         plannerView.classList.toggle('active', mode === 'planner');
@@ -3052,7 +3346,7 @@
         if (!btn) return;
         state.selectedDay = btn.dataset.day;
         syncContactBookToSchoolNodes();
-        saveState();
+        saveState(false);
         updateHUD(false);
         updateHintBanner();
         if (state.viewMode === 'planner') renderPlannerView();
@@ -3061,37 +3355,116 @@
         playTone('click');
       });
 
-      function signInFamilyEmail(email) {
+      async function signInFamilyEmail(email) {
         const clean = (email || '').trim().toLowerCase();
         const prof = getEditorProfile(clean);
         if (!prof) {
           showToast('🔒 此信箱不在家族白名單內，僅能使用唯讀檢視模式！');
           return;
         }
-        currentUserEmail = prof.email.toLowerCase();
-        try { localStorage.setItem(AUTH_STORAGE_KEY, currentUserEmail); } catch (e) {}
-        updateAuthUI();
-        if (selectedNodeId) renderInspector();
-        closeModal('authModal');
-        playTone('capture');
-        showToast(`✏️ 已授權登入：${prof.role}（現在可以修改囉！）`);
+        if (!sbClient) {
+          currentUserEmail = prof.email.toLowerCase();
+          try { localStorage.setItem(AUTH_STORAGE_KEY, currentUserEmail); } catch (e) {}
+          updateAuthUI();
+          if (selectedNodeId) renderInspector();
+          closeModal('authModal');
+          playTone('capture');
+          showToast(`✏️ 已授權登入：${prof.role}（本機模式）`);
+          return;
+        }
+
+        const sendBtn = document.getElementById('btnAuthEmailLogin');
+        const emailInp = document.getElementById('authEmailInput');
+        if (emailInp) emailInp.value = prof.email;
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '寄送中...'; }
+
+        try {
+          const { error } = await sbClient.auth.signInWithOtp({
+            email: prof.email,
+            options: {
+              shouldCreateUser: true,
+              emailRedirectTo: CLOUD_CONFIG.redirectUrl
+            }
+          });
+          if (error) {
+            showToast(`⚠️ 寄送失敗：${error.message || '請稍後再試（可能超過寄信頻率上限）'}`);
+            return;
+          }
+          pendingOtpEmail = prof.email;
+          const otpBox = document.getElementById('authOtpBox');
+          const otpInp = document.getElementById('authOtpInput');
+          if (otpBox) otpBox.style.display = 'flex';
+          if (otpInp) { otpInp.value = ''; otpInp.focus(); }
+          playTone('step');
+          showToast(`📧 已寄出驗證碼至 ${prof.email}，請查看信箱並輸入！`);
+        } catch (e) {
+          showToast('⚠️ 網路連線異常，無法寄送驗證碼');
+        } finally {
+          if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '📧 寄送驗證碼'; }
+        }
       }
 
+      async function verifyFamilyOtp() {
+        if (!sbClient) return;
+        const email = (pendingOtpEmail || document.getElementById('authEmailInput')?.value || '').trim().toLowerCase();
+        const token = (document.getElementById('authOtpInput')?.value || '').replace(/\s+/g, '').trim();
+        if (!getEditorProfile(email)) {
+          showToast('🔒 請先選擇授權的家族 Gmail！');
+          return;
+        }
+        if (!token || token.length < 6) {
+          showToast('請輸入信箱收到的 6 位數驗證碼！');
+          return;
+        }
+        const verifyBtn = document.getElementById('btnVerifyOtp');
+        if (verifyBtn) { verifyBtn.disabled = true; verifyBtn.textContent = '驗證中...'; }
+        try {
+          let res = await sbClient.auth.verifyOtp({ email, token, type: 'email' });
+          if (res.error) {
+            res = await sbClient.auth.verifyOtp({ email, token, type: 'magiclink' });
+          }
+          if (res.error) {
+            showToast(`⚠️ 驗證碼無效或已過期：${res.error.message}`);
+            return;
+          }
+          // onAuthStateChange SIGNED_IN handles UI & sync!
+        } catch (e) {
+          showToast('⚠️ 驗證過程發生網路錯誤，請再試一次');
+        } finally {
+          if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.textContent = '✅ 驗證登入'; }
+        }
+      }
+
+      document.getElementById('btnSyncStatus').addEventListener('click', () => {
+        pullCloudState(true);
+      });
+      document.getElementById('btnForcePullCloud').addEventListener('click', () => {
+        pullCloudState(true);
+      });
       document.getElementById('btnAuth').addEventListener('click', openAuthModal);
       document.getElementById('btnAuthEmailLogin').addEventListener('click', () => {
         signInFamilyEmail(document.getElementById('authEmailInput').value);
+      });
+      document.getElementById('btnVerifyOtp').addEventListener('click', verifyFamilyOtp);
+      document.getElementById('authOtpInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyFamilyOtp();
       });
       document.getElementById('allowlistDisplay').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-quick-login]');
         if (btn) signInFamilyEmail(btn.dataset.quickLogin);
       });
-      document.getElementById('btnSwitchViewOnly').addEventListener('click', () => {
+      document.getElementById('btnSwitchViewOnly').addEventListener('click', async () => {
+        if (sbClient) {
+          try { await sbClient.auth.signOut(); } catch (e) {}
+          cloudSession = null;
+        }
         currentUserEmail = '';
+        pendingOtpEmail = '';
         try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
         updateAuthUI();
         if (selectedNodeId) renderInspector();
         closeModal('authModal');
-        showToast('👁️ 已切換為訪客唯讀檢視模式（只能看、不能改）');
+        showToast('👁️ 已登出並切換為唯讀檢視模式（仍可即時觀看雲端進度）');
       });
 
       document.getElementById('partnerBtn').addEventListener('click', openPartnerModal);
@@ -3108,14 +3481,14 @@
 
       document.getElementById('btnSound').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
-        saveState();
+        saveState(false);
         updateHUD(false);
         if (state.soundEnabled) playTone('step');
       });
 
       document.getElementById('btnBackdrop').addEventListener('click', () => {
         state.spaceTheme = state.spaceTheme === 'cosmos' ? 'daylight' : 'cosmos';
-        saveState();
+        saveState(false);
         updateHUD(false);
       });
 
@@ -3245,7 +3618,7 @@
         if (giftedDayCard) {
           state.selectedDay = giftedDayCard.dataset.giftedDay;
           syncContactBookToSchoolNodes();
-          saveState();
+          saveState(false);
           updateHUD(false);
           updateHintBanner();
           renderPlannerView();
@@ -3513,18 +3886,19 @@
       });
 
       document.getElementById('btnImportJson').addEventListener('click', () => {
+        if (!requireEdit()) return;
         const raw = document.getElementById('backupTextarea').value.trim();
         if (!raw) { showToast('請先貼上備份碼！'); return; }
         try {
           const parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.nodes)) throw new Error('invalid');
           state = Object.assign(createDefaultState(), parsed);
-          saveState();
+          saveState(true);
           closeInspector();
           updateHUD(false);
           setViewMode(state.viewMode || 'mindmap');
           closeModal('settingsModal');
-          showToast('📥 已成功還原梓宸的宇宙星圖！');
+          showToast('📥 已成功還原並同步梓宸的宇宙星圖！');
         } catch (e) {
           showToast('備份碼格式不正確，請確認有完整複製');
         }
@@ -3534,6 +3908,7 @@
       let pendingResetTimer = null;
       const btnFactoryReset = document.getElementById('btnFactoryReset');
       btnFactoryReset.addEventListener('click', () => {
+        if (!requireEdit()) return;
         if (!pendingReset) {
           pendingReset = true;
           btnFactoryReset.textContent = '⚠️ 再點確認重設';
@@ -3545,12 +3920,12 @@
         pendingReset = false;
         btnFactoryReset.textContent = '♻️ 重設預設星圖';
         state = createDefaultState();
-        saveState();
+        saveState(true);
         closeInspector();
         updateHUD(false);
         setViewMode('mindmap');
         closeModal('settingsModal');
-        showToast('♻️ 已還原為梓宸專屬初始宇宙星圖！');
+        showToast('♻️ 已還原為梓宸專屬初始宇宙星圖並同步至雲端！');
       });
 
       document.querySelectorAll('[data-close]').forEach(btn => {
@@ -3570,6 +3945,7 @@
       setViewMode(state.viewMode || 'mindmap');
       fitView();
       requestAnimationFrame(renderCanvas);
+      initSupabaseCloud();
     })();
   </script>
 </body>
