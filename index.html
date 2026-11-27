@@ -691,6 +691,63 @@
       border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
       cursor: pointer;
     }
+
+    .gifted-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .gifted-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .gifted-day-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background-color: var(--background, #071124);
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.22));
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .gifted-day-card:hover {
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .gifted-day-card.today {
+      border: 2px solid #f43f5e;
+      background: linear-gradient(160deg, rgba(244, 63, 94, 0.18), rgba(7, 17, 36, 0.96));
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.22);
+    }
+
+    .gifted-slot {
+      padding: 7px 8px;
+      border-radius: 9px;
+      background-color: rgba(15, 23, 42, 0.85);
+      border-left: 3px solid #f43f5e;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .gifted-pullout-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background-color: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.42);
+    }
   </style>
 </head>
 <body>
@@ -1065,13 +1122,43 @@
         return false;
       }
 
+      // Danfeng Elementary 115 Grade 4 Gifted Pull-out Schedule (Tue-Fri, pulled out from homeroom to gifted classroom)
+      const GIFTED_PULLOUT_SCHEDULE = {
+        '2': {
+          dayLabel: '週二',
+          sessions: [
+            { period: '早修', time: '08:00–08:40', course: '情意課程', mode: '早修抽離→資優班', color: '#f43f5e', classes: '四優全體' }
+          ]
+        },
+        '3': {
+          dayLabel: '週三',
+          sessions: [
+            { period: '第 2 節', time: '09:35–10:15', course: '數感生活', mode: '原班抽離→資優班', color: '#38bdf8', classes: '401・405・408' }
+          ]
+        },
+        '4': {
+          dayLabel: '週四',
+          sessions: [
+            { period: '早修', time: '08:00–08:40', course: '領導才能', mode: '早修抽離→資優班', color: '#a855f7', classes: '四優全體' },
+            { period: '第 2 節', time: '09:35–10:15', course: '資訊文書', mode: '原班抽離→資優班', color: '#facc15', classes: '402・405・406・408' }
+          ]
+        },
+        '5': {
+          dayLabel: '週五',
+          sessions: [
+            { period: '早修', time: '08:00–08:40', course: '情意課程', mode: '早修抽離→資優班', color: '#f43f5e', classes: '四優全體' },
+            { period: '第 4 節', time: '11:20–12:00', course: '世界探索', mode: '原班抽離→資優班', color: '#e879f9', classes: '401・407・408' }
+          ]
+        }
+      };
+
       // Zichen's Exact Weekly Class Schedule (Mon-Sun)
       const WEEKLY_SCHEDULE = {
         '1': { label: '週一', tags: ['🎹 鋼琴課'], tip: '週一行程較單純！放學先秒殺作業三部曲＋鋼琴練習，衝高本週起跑分數！' },
-        '2': { label: '週二', tags: ['🧠 資優班', '🎻 弦樂團練'], tip: '週二有資優班＋學校弦樂團練！記得帶小提琴與譜，放學前先對聯絡簿別漏帶作業。' },
-        '3': { label: '週三', tags: ['🧠 資優班', '🌍 思奇美語 2hr', '🐬 晚上YMCA海豚班(7級蝶式)'], tip: '週三滿檔戰鬥日！空檔先搞定國乙/國習/數習與句子練習，晚上去士林/新生YMCA海豚班衝 8 級！' },
-        '4': { label: '週四', tags: ['🧠 資優班', '🤸 體操課'], tip: '週四有最愛的體操課！出發前先把作業寫完裝包（特別注意 12/03 紅字 P.45），就能放心解鎖新動作！' },
-        '5': { label: '週五', tags: ['🧠 資優班', '🌍 思奇美語 2hr'], tip: '週五資優班＋思奇美語！先衝完國十聽寫與數八題，週末就有滿滿聯盟幣換獎勵！' },
+        '2': { label: '週二', tags: ['🧠 資優抽離：早修 08:00 情意課程', '🎻 弦樂團練'], tip: '週二早修 08:00–08:40 從原班去資優班上「情意課程」，下午有學校弦樂團練！記得帶小提琴與譜，回原班對聯絡簿別漏帶作業。' },
+        '3': { label: '週三', tags: ['🧠 資優抽離：第2節 09:35 數感生活', '🌍 思奇美語 2hr', '🐬 晚上YMCA海豚班(7級蝶式)'], tip: '週三第 2 節 09:35–10:15 從原班抽離去資優班上「數感生活」（回原班記得補對黑板交代事項）！空檔先搞定作業，晚上去 YMCA 海豚班衝 8 級！' },
+        '4': { label: '週四', tags: ['🧠 資優抽離：早修 08:00 領導才能・第2節 09:35 資訊文書', '🤸 體操課'], tip: '週四兩堂資優課（早修領導才能＋第 2 節抽離資訊文書），回原班務必確認聯絡簿（特別注意 12/03 紅字 P.45），寫完裝包就去上最愛的體操課！' },
+        '5': { label: '週五', tags: ['🧠 資優抽離：早修 08:00 情意課程・第4節 11:20 世界探索', '🌍 思奇美語 2hr'], tip: '週五早修情意課程＋第 4 節 11:20–12:00 從原班抽離去資優班上「世界探索」！回原班整理好午餐與週末聯絡簿，衝完國十聽寫與數八題就能領聯盟幣！' },
         '6': { label: '週六', tags: ['🎻 弦樂個練（小提琴個別課）', '🧊 魔方/積木探索'], tip: '週六小提琴個練衝刺全國賽＆第一部首席！記得複習本週錯題與五科進度。' },
         '0': { label: '週日', tags: ['🏆 每週聯盟幣結算領獎', '🗣️ 線上英文對話/自主練琴'], tip: '週日跟爸媽結算本週戰績兌換獎勵，晚上收好週一書包與鋼琴譜！' }
       };
@@ -1285,9 +1372,9 @@
           { id: 't-vorch', parentId: 'hub-music', kind: 'task', title: '弦樂團練（週二合奏／全國賽）', type: 'fire', progress: 0, xp: 30, weight: 1.3, scheduleDays: ['2'], note: '週二學校弦樂團練！剛奪11月新北賽特優，全力衝刺明年3月全國賽！', x: 535, y: -130 },
           { id: 't-piano', parentId: 'hub-music', kind: 'task', title: '鋼琴課＆手感（週一上課）', type: 'fire', progress: 0, xp: 30, weight: 1.2, scheduleDays: ['1'], note: '週一上鋼琴課！從4歲累積的雙手協調超能力，平時保持流暢手感。', x: 485, y: -10 },
 
-          // 🌍 English, Gifted Class & Exploration Tasks (Wed/Fri Siqi, Tue-Fri Gifted)
+          // 🌍 English, Gifted Class & Exploration Tasks (Wed/Fri Siqi, Tue-Fri Gifted Pull-out)
           { id: 't-eng',    parentId: 'hub-lang', kind: 'task', title: '思奇美語(三五)＆線上英文', type: 'star', progress: 0, xp: 35, weight: 1.3, scheduleDays: ['3', '5'], note: '週三、週五思奇美語實體課(2hr)＋每週1次線上對話＋校內 HWG3！', x: -185, y: -415 },
-          { id: 't-gifted', parentId: 'hub-lang', kind: 'task', title: '資優班任務＆思考筆記(二～五)', type: 'star', progress: 0, xp: 30, weight: 1.2, scheduleDays: ['2', '3', '4', '5'], note: '週二、三、四、五資優班！把課堂靈感與作業帶回家整理好，別漏在資優教室喔！', x: 0, y: -455 },
+          { id: 't-gifted', parentId: 'hub-lang', kind: 'task', title: '資優班抽離課＆思考筆記(二～五)', type: 'star', progress: 0, xp: 30, weight: 1.2, scheduleDays: ['2', '3', '4', '5'], note: '丹鳳四優從原班抽離去資優班：週二早修情意｜週三第2節數感生活｜週四早修領導＋第2節資訊文書｜週五早修情意＋第4節世界探索！回原班記得補對黑板作業，別把東西漏在資優教室喔！', x: 0, y: -455 },
           { id: 't-cube',   parentId: 'hub-lang', kind: 'task', title: '魔方破秒 / 積木創意實驗', type: 'star', progress: 0, xp: 20, weight: 1.0, scheduleDays: ['6', '0'], note: '目前魔方紀錄 1分30秒(90秒)！作業寫完後挑戰刷新紀錄！', x: 185, y: -415 },
 
           // 🏊 Sports Tasks (Wed Night Swim, Thu Gymnastics, Track)
@@ -1366,6 +1453,12 @@
               const base = createDefaultState();
               const out = Object.assign(base, parsed);
               out.milestones = Object.assign(base.milestones, parsed.milestones || {});
+              const savedGifted = out.nodes.find(n => n.id === 't-gifted');
+              const defaultGifted = base.nodes.find(n => n.id === 't-gifted');
+              if (savedGifted && defaultGifted) {
+                if (savedGifted.title === '資優班任務＆思考筆記(二～五)') savedGifted.title = defaultGifted.title;
+                if (savedGifted.note === '週二、三、四、五資優班！把課堂靈感與作業帶回家整理好，別漏在資優教室喔！') savedGifted.note = defaultGifted.note;
+              }
               return out;
             }
           }
@@ -2498,6 +2591,44 @@
         const sched = WEEKLY_SCHEDULE[dayKey] || WEEKLY_SCHEDULE['1'];
         const schedTagsHtml = sched.tags.map(t => `<span style="padding:4px 10px; border-radius:999px; font-size:12.5px; font-weight:800; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.42); color:#7dd3fc;">${t}</span>`).join('');
 
+        const todayGifted = GIFTED_PULLOUT_SCHEDULE[dayKey] || null;
+        const giftedTodayBannerHtml = todayGifted
+          ? `<div style="padding:10px 12px; border-radius:11px; background:rgba(244,63,94,0.14); border:1px solid rgba(244,63,94,0.42); display:flex; flex-direction:column; gap:4px;">
+              <div style="font-size:13.5px; font-weight:900; color:#fda4af;">
+                🚪 今日（${todayGifted.dayLabel}）需從原班抽離去資優班上課（共 ${todayGifted.sessions.length} 節）：${todayGifted.sessions.map(s => `${s.period} ${s.time}【${s.course}】`).join(' ＋ ')}
+              </div>
+              <div style="font-size:12px; color:#e2e8f0; font-weight:600;">
+                📌 抽離防漏提醒：出發前帶齊資優筆記與鉛筆盒；回到原班後，立刻看一下黑板與同學確認有沒有新作業或通知單！
+              </div>
+            </div>`
+          : `<div style="padding:9px 12px; border-radius:11px; background:rgba(148,163,184,0.1); border:1px solid rgba(148,163,184,0.24); font-size:12.5px; color:#cbd5e1; font-weight:600;">
+              ✨ ${sched.label}沒有資優班抽離課，整天都在原班（或週末休假）！點下方「週二～週五」卡片可快速查看各天抽離時段。
+            </div>`;
+
+        const giftedGridHtml = ['2', '3', '4', '5'].map(dk => {
+          const g = GIFTED_PULLOUT_SCHEDULE[dk];
+          const isSel = dayKey === dk;
+          const slotsHtml = g.sessions.map(s => `
+            <div class="gifted-slot" style="border-left-color:${s.color};">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                <span style="font-size:11.5px; font-weight:900; color:${s.color};">${s.period}</span>
+                <span style="font-size:11px; font-weight:700; color:#94a3b8;">${s.time}</span>
+              </div>
+              <div style="font-size:14px; font-weight:900; color:#f8fafc;">${s.course}</div>
+              <div style="font-size:11px; color:#cbd5e1; font-weight:600;">${s.mode}（${s.classes}）</div>
+            </div>
+          `).join('');
+          return `
+            <div class="gifted-day-card ${isSel ? 'today' : ''}" data-gifted-day="${dk}" title="點擊切換至${g.dayLabel}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span style="font-size:14px; font-weight:900; color:${isSel ? '#fda4af' : '#f8fafc'};">${g.dayLabel}</span>
+                ${isSel ? '<span class="gifted-pullout-badge">★ 今日</span>' : `<span style="font-size:11px; font-weight:700; color:#94a3b8;">${g.sessions.length} 節</span>`}
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">${slotsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
         container.innerHTML = `
           <div class="section-card" style="border-color:rgba(56,189,248,0.34); background:linear-gradient(135deg, rgba(14,165,233,0.12), rgba(14,27,52,0.95));">
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
@@ -2507,6 +2638,18 @@
               </div>
             </div>
             <div style="font-size:13px; color:var(--foreground, #e2e8f0); font-weight:600;">💡 ${sched.tip}</div>
+          </div>
+
+          <div class="section-card" style="border-color:rgba(244,63,94,0.34); background:linear-gradient(135deg, rgba(244,63,94,0.1), rgba(14,27,52,0.96));">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <h2 style="margin:0; font-size:17px; font-weight:900; color:#fda4af;">🧠 丹鳳國小 115 學年度・四優資優班抽離課表（週二～週五）</h2>
+                <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">以下時段會從原班抽離出來去資優班上課（點擊各日卡片可切換當日課表）</div>
+              </div>
+              <span class="gifted-pullout-badge">🚪 原班抽離 → 資優教室</span>
+            </div>
+            ${giftedTodayBannerHtml}
+            <div class="gifted-grid">${giftedGridHtml}</div>
           </div>
 
           <div class="section-card">
@@ -2718,10 +2861,15 @@
             const sym = t.progress >= 100 ? '✓' : (t.progress > 0 ? '⚡' : '');
             const isHigh = Number(t.weight) >= 2;
             const todayTag = Array.isArray(t.scheduleDays) && t.scheduleDays.includes(state.selectedDay) ? `<span style="color:#38bdf8; font-size:11.5px; font-weight:800;">★今日課程 </span>` : '';
+            const giftedToday = t.id === 't-gifted' ? GIFTED_PULLOUT_SCHEDULE[state.selectedDay] : null;
+            const giftedSummaryHtml = giftedToday
+              ? `<div style="margin-top:3px; font-size:11.5px; font-weight:800; color:#fda4af;">🚪 今日原班抽離：${giftedToday.sessions.map(s => `${s.period}(${s.time}) ${s.course}`).join(' ＋ ')}</div>`
+              : '';
             return `<div class="task-row">
               <button class="check-circle ${cls}" data-list-toggle="${t.id}">${sym}</button>
               <div style="flex:1; min-width:0; cursor:pointer;" data-list-edit="${t.id}">
                 <div style="font-size:14px; font-weight:800; ${t.progress >= 100 ? 'text-decoration:line-through; opacity:0.62;' : ''}">${todayTag}${t.title}</div>
+                ${giftedSummaryHtml}
                 <div style="font-size:12px; color:var(--muted-foreground, #94a3b8); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.note || '點擊開啟控制台'}</div>
               </div>
               <span class="weight-badge ${isHigh ? '' : 'normal'}">+${t.xp || 25}分</span>
@@ -3093,6 +3241,18 @@
 
       // Planner View Delegated Events
       document.getElementById('plannerContainer').addEventListener('click', (e) => {
+        const giftedDayCard = e.target.closest('[data-gifted-day]');
+        if (giftedDayCard) {
+          state.selectedDay = giftedDayCard.dataset.giftedDay;
+          syncContactBookToSchoolNodes();
+          saveState();
+          updateHUD(false);
+          updateHintBanner();
+          renderPlannerView();
+          playTone('click');
+          return;
+        }
+
         const cbBtn = e.target.closest('[data-cb-toggle]');
         if (cbBtn) {
           if (!requireEdit()) return;
