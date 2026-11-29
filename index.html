@@ -777,6 +777,99 @@
       border-color: #38bdf8;
       color: #e0f2fe;
     }
+
+    /* Planet Defense / Team Rocket Invasion UI */
+    @keyframes defensePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+    }
+
+    .icon-btn.defense-alert {
+      border-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.24);
+      color: #fecaca;
+      animation: defensePulse 1.6s infinite;
+    }
+
+    .icon-btn.defense-safe {
+      border-color: rgba(34, 197, 94, 0.45);
+      background-color: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+    }
+
+    .hint-banner.danger-mode {
+      border-color: #ef4444;
+      background-color: rgba(127, 29, 29, 0.92);
+      color: #fecaca;
+      pointer-events: auto;
+      cursor: pointer;
+      animation: defensePulse 1.8s infinite;
+    }
+
+    .defense-quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border, rgba(148, 163, 184, 0.3));
+      background-color: var(--background, #071124);
+      color: var(--foreground, #f8fafc);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .defense-quiz-opt:hover {
+      border-color: #38bdf8;
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+
+    .defense-quiz-opt.correct {
+      border-color: #22c55e;
+      background-color: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .defense-quiz-opt.wrong {
+      border-color: #ef4444;
+      background-color: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    .defense-check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: var(--background, #071124);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .defense-check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #22c55e;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .defense-timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
   </style>
 </head>
 <body>
@@ -818,6 +911,7 @@
       </nav>
 
       <div class="hud-actions">
+        <button id="btnDefenseRadar" class="icon-btn defense-safe" title="星球防衛雷達：監控鋼琴／小提琴 7 天未練＆作業缺交敵人入侵！">🛡️ 星球安全</button>
         <button id="btnSyncStatus" class="icon-btn" title="點擊立即從雲端重新同步最新進度">☁️ 連線中...</button>
         <button id="btnAuth" class="icon-btn" title="切換家族授權登入或唯讀檢視模式">👁️ 僅檢視・登入</button>
         <button id="btnAddTask" class="icon-btn primary">＋ 新增任務</button>
@@ -895,6 +989,8 @@
           </div>
           <button id="btnCloseInspector" class="secondary-btn" style="min-height:32px; padding:4px 10px;">✕</button>
         </div>
+
+        <div id="inspDefenseAlert" style="display:none; padding:10px 12px; border-radius:12px; background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; flex-direction:column; gap:8px;"></div>
 
         <div id="inspTriStepWrap" style="display:none; padding:10px; border-radius:12px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.34);">
           <span class="field-label" style="color:#fca5a5;">🔴 學業防漏三部曲（三步全勾 = 100% 滿分！）</span>
@@ -1145,6 +1241,96 @@
       <div style="display:flex; gap:8px;">
         <button id="btnForcePullCloud" class="secondary-btn" style="flex:1;">🔄 立即從雲端拉取最新進度</button>
         <button id="btnSwitchViewOnly" class="secondary-btn" style="flex:1;">👁️ 登出／唯讀模式</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Planet Defense Battle Modal (Click Enemy to Defend!) -->
+  <div id="defenseBattleModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:560px; border-color:rgba(239,68,68,0.65);">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 id="defenseBattleTitle" style="margin:0; font-size:18px; font-weight:900; color:#fca5a5;">🚨 星球防衛戰！擊退入侵敵人</h2>
+        <button class="secondary-btn" data-close="defenseBattleModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+
+      <div id="defenseBattleEnemyBanner" style="padding:12px; border-radius:14px; background:linear-gradient(135deg, rgba(239,68,68,0.22), rgba(15,23,42,0.95)); border:1.5px solid rgba(239,68,68,0.55); display:flex; align-items:center; gap:12px;"></div>
+
+      <div id="defensePenaltyStrip" style="padding:9px 12px; border-radius:11px; background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.38); font-size:12.5px; font-weight:700; color:#fde047; line-height:1.5;"></div>
+
+      <!-- Random Challenge Card -->
+      <div style="padding:12px; border-radius:14px; background:var(--background, #071124); border:1.5px solid rgba(56,189,248,0.42); display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:13px; font-weight:900; color:#7dd3fc;">🎯 隨機防衛挑戰任務</span>
+          <button id="btnRerollDefenseChallenge" type="button" class="secondary-btn" style="min-height:30px; padding:3px 10px; font-size:12px;">🎲 重抽隨機挑戰</button>
+        </div>
+        <div id="defenseChallengeTitle" style="font-size:15.5px; font-weight:900; color:#f8fafc;"></div>
+        <div id="defenseChallengeDesc" style="font-size:13px; color:#cbd5e1; line-height:1.55;"></div>
+
+        <!-- 10-minute practice timer (shown for Piano / Violin invasions) -->
+        <div id="defenseMusicTimerWrap" style="display:none; flex-direction:column; gap:8px;">
+          <div class="defense-timer-box">
+            <div>
+              <div style="font-size:11.5px; font-weight:800; color:#7dd3fc;">⏱️ 10 分鐘加碼練習計時器</div>
+              <div id="defenseTimerDisplay" style="font-size:24px; font-weight:900; color:#facc15; font-variant-numeric:tabular-nums;">10:00</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btnDefenseTimerToggle" type="button" class="primary-btn" style="min-height:34px; padding:4px 12px; font-size:12.5px;">▶️ 開始計時</button>
+              <button id="btnDefenseTimerReset" type="button" class="secondary-btn" style="min-height:34px; padding:4px 10px; font-size:12.5px;">↺ 重設</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade 4 Unit Quiz (shown for Homework missing invasions) -->
+        <div id="defenseHomeworkQuizWrap" style="display:none; flex-direction:column; gap:8px; padding-top:8px; border-top:1px dashed rgba(148,163,184,0.3);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="defenseQuizSubjectBadge" style="font-size:12px; font-weight:900; color:#facc15;">🧠 對應單元解題關卡</span>
+            <button id="btnRerollDefenseQuiz" type="button" class="secondary-btn" style="min-height:28px; padding:2px 9px; font-size:11.5px;">🎲 換一題單元題</button>
+          </div>
+          <div id="defenseQuizQuestion" style="font-size:14px; font-weight:800; color:#f8fafc; line-height:1.5;"></div>
+          <div id="defenseQuizOptions" style="display:flex; flex-direction:column; gap:6px;"></div>
+          <div id="defenseQuizFeedback" style="display:none; padding:8px 10px; border-radius:10px; font-size:12.5px; font-weight:800; line-height:1.45;"></div>
+          <div id="defenseQuizResourceLink" class="resource-link-row" style="margin-top:0;"></div>
+        </div>
+      </div>
+
+      <!-- Parent / Trainer completion confirmation checkbox -->
+      <label class="defense-check-row" for="defenseConfirmCheck">
+        <input id="defenseConfirmCheck" type="checkbox" />
+        <span id="defenseConfirmLabel">✅ 我已完成這次防衛挑戰（請爸媽確認後勾選）</span>
+      </label>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btnDefeatEnemy" type="button" class="primary-btn" style="flex:1.5; background:#22c55e; color:#052e16; font-size:15px;">⚡ 發射十萬伏特・消滅敵人！</button>
+        <button type="button" class="secondary-btn" data-close="defenseBattleModal" style="flex:0.6;">稍後迎戰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Planet Defense Radar HQ Modal -->
+  <div id="defenseRadarModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:580px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 style="margin:0; font-size:18px; font-weight:900;">🛡️ 梓宸宇宙・星球防衛雷達總部</h2>
+        <button class="secondary-btn" data-close="defenseRadarModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+
+      <div style="padding:10px 12px; border-radius:12px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.38); font-size:12.5px; color:#fecaca; line-height:1.55;">
+        <strong>⚔️ 防衛規則：</strong><br />
+        • 🎹 <strong>鋼琴</strong>／🎻 <strong>小提琴</strong>超過 <strong>7 天</strong>未練習，或 📚 <strong>學校作業缺交</strong>，火箭隊／勁敵訓練家會立即入侵攻擊對應星球！<br />
+        • 🪙 <strong>未擊退將每日遞增扣聯盟幣</strong>：第 1 天扣 <strong>1</strong> → 第 2 天扣 <strong>5</strong> → 第 3 天扣 <strong>10</strong> → 第 4 天扣 <strong>15</strong> → 第 5 天扣 <strong>20</strong>…<br />
+        • ⚡ <strong>防守方式</strong>：點擊星圖上的敵人（或下方迎戰按鈕），完成隨機加碼挑戰／補繳作業＋解單元題即可消滅敵人！
+      </div>
+
+      <div id="defenseActiveListWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <div>
+        <span class="field-label">📡 三大守護星球警戒狀態（點「✅ 今日已練／已交」更新紀錄，或由家長手動觸發敵人攻擊）</span>
+        <div id="defenseStatusGrid" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div>
+        <span class="field-label">📜 最近防衛戰＆扣幣警報紀錄</span>
+        <div id="defenseLogList" style="display:flex; flex-direction:column; gap:6px; max-height:145px; overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -1599,6 +1785,162 @@
         ];
       }
 
+      // === Planet Defense System (Rocket Team & Rival Trainers Invasion) ===
+      function getTodayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function diffDaysISO(fromIso, toIso) {
+        if (!fromIso || !toIso) return 0;
+        const a = new Date(fromIso + 'T00:00:00');
+        const b = new Date(toIso + 'T00:00:00');
+        if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
+        return Math.max(0, Math.floor((b - a) / (1000 * 60 * 60 * 24)));
+      }
+
+      function getInvasionDailyPenalty(attackDay) {
+        // 第1天扣1點，第2天扣5點，第3天扣10點，第4天扣15點，第5天扣20點...
+        if (attackDay <= 0) return 0;
+        if (attackDay === 1) return 1;
+        return (attackDay - 1) * 5;
+      }
+
+      const DEFENSE_CATEGORIES = {
+        piano:    { key: 'piano',    nodeId: 't-piano', label: '🎹 鋼琴星球',     thresholdDays: 7, defaultReason: '鋼琴已超過 7 天未練習，敵人趁機襲擊音樂星系！' },
+        violin:   { key: 'violin',   nodeId: 't-vsolo', label: '🎻 小提琴星球',   thresholdDays: 7, defaultReason: '小提琴已超過 7 天未練習，敵人來挑戰弦樂首席寶座！' },
+        homework: { key: 'homework', nodeId: 't-hand',  label: '📚 學校作業星球', thresholdDays: 1, defaultReason: '今日學校作業尚未繳交，敵人趁機偷襲學業主線星！' }
+      };
+
+      const DEFENSE_ENEMIES = [
+        { id: 'rocket-duo',      name: '火箭隊・武藏＆小次郎', badge: 'R', emoji: '🚀', color: '#ef4444', quote: '既然你誠心誠意地發問了，我們就把你的聯盟幣收走囉！' },
+        { id: 'rocket-meowth',   name: '火箭隊・喵喵偵察熱氣球', badge: 'R', emoji: '🐱', color: '#f97316', quote: '喵！好久沒聽到練琴聲了，這顆星球歸我們火箭隊啦喵！' },
+        { id: 'rocket-giovanni', name: '火箭隊老大・坂木',     badge: 'R', emoji: '🕶️', color: '#dc2626', quote: '想守住聯盟幣，就用實力完成隨機防衛挑戰給我看！' },
+        { id: 'rival-gary',      name: '勁敵訓練家・小茂',     badge: '⚡', emoji: '⚡', color: '#a855f7', quote: '喂！梓宸訓練家，再不練琴寫作業我就要超越你囉！' },
+        { id: 'rival-paul',      name: '強敵訓練家・真司',     badge: '🔥', emoji: '🔥', color: '#e11d48', quote: '沒有每天鍛鍊的訓練家，可是守不住星球的！' }
+      ];
+
+      const PIANO_DEFENSE_CHALLENGES = [
+        { id: 'dp-1', title: '🎹 鋼琴加碼特訓：多練 10 分鐘', desc: '打開節拍器，先把本週鋼琴曲慢練 1 遍，再用原速流暢彈奏，合計多練 10 分鐘擊退敵人！' },
+        { id: 'dp-2', title: '🎹 音階＆琶音連擊反擊戰（多練 10 分鐘）', desc: '左右手音階與琶音連續彈完 5 次零停頓，再把本週新曲多練 10 分鐘，讓敵人聽見你的超強手指功！' },
+        { id: 'dp-3', title: '🎹 魔鬼小節突破特訓（多練 10 分鐘）', desc: '挑出老師紅筆圈起或最容易卡住的 4～8 小節，分段慢練 10 遍並完整串起來，合計多練 10 分鐘！' },
+        { id: 'dp-4', title: '🎹 迷你演奏會防守戰（多練 10 分鐘）', desc: '練琴 10 分鐘後，完整從頭到尾演奏 1 遍給爸媽聽，通過驗收立即發射十萬伏特消滅敵人！' }
+      ];
+
+      const VIOLIN_DEFENSE_CHALLENGES = [
+        { id: 'dv-1', title: '🎻 小提琴加碼特訓：多練 10 分鐘', desc: '空弦長弓暖手 3 分鐘（注意弓直音飽滿）＋曲目分句慢練 7 分鐘，合計多練 10 分鐘守住首席星球！' },
+        { id: 'dv-2', title: '🎻 全國賽合奏段反擊戰（多練 10 分鐘）', desc: '把週二弦樂團練合奏曲最難的快板段落慢練 5 遍，再加碼小提琴練習 10 分鐘！' },
+        { id: 'dv-3', title: '🎻 音準雷達狙擊特訓（多練 10 分鐘）', desc: '對照調音器慢拉音階與換把段落，確認每個音準度到位，合計多練 10 分鐘！' },
+        { id: 'dv-4', title: '🎻 第一部首席追擊戰（多練 10 分鐘）', desc: '專注練習週六個練主曲 10 分鐘並拉 1 遍給爸媽驗收，朝第一部首席＆3月全國賽特優前進！' }
+      ];
+
+      const HOMEWORK_DEFENSE_CHALLENGES = [
+        { id: 'dh-1', title: '📚 補繳作業＋對應單元解題特訓', desc: '除了立刻把缺交的學校作業補寫完、放進書包準備補繳，還要解開下方丹鳳國小四上對應單元題目才能擊退敵人！' },
+        { id: 'dh-2', title: '📚 學業主線緊急搶修＋解題反擊', desc: '拿出聯絡簿逐項補齊漏寫／漏交作業請爸媽核對，並答對下方單元實戰題，奪回學業主線星！' },
+        { id: 'dh-3', title: '📚 火箭隊考卷突襲戰（補作業＋解題）', desc: '火箭隊躲在作業本後面！先把缺交作業補寫並裝入作業資料夾，再解開下方單元題發射十萬伏特！' }
+      ];
+
+      const HOMEWORK_QUIZ_POOL = [
+        {
+          id: 'hq-m1', subject: '數學｜翰林四上 U8 兩步驟問題與併式',
+          q: '算式 120 - (35 + 25) 的正確答案是多少？（提示：有括號要先算括號裡面！）',
+          options: ['110', '60', '85', '50'], answerIdx: 1,
+          explain: '先算括號內 35 + 25 = 60，再算 120 - 60 = 60！',
+          linkLabel: '📐 均一 U8 兩步驟問題與併式', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-4/m-g4-hanlin'
+        },
+        {
+          id: 'hq-m2', subject: '數學｜翰林四上 U8 兩步驟問題與併式',
+          q: '一包寶可夢卡牌 49 元，買 3 包再買一個 15 元卡套，總共要付幾元？（先乘除後加減）',
+          options: ['192 元', '147 元', '162 元', '152 元'], answerIdx: 2,
+          explain: '併式為 49 × 3 + 15 = 147 + 15 = 162 元！',
+          linkLabel: '📐 均一 U8 四則混合練習', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-4/m-g4-hanlin'
+        },
+        {
+          id: 'hq-m3', subject: '數學｜翰林四上 U8 兩步驟問題與併式',
+          q: '算式 80 ÷ (4 × 5) 的正確答案是多少？',
+          options: ['100', '16', '20', '4'], answerIdx: 3,
+          explain: '括號先算 4 × 5 = 20，再算 80 ÷ 20 = 4！',
+          linkLabel: '📐 均一 U8 兩步驟問題與併式', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-4/m-g4-hanlin'
+        },
+        {
+          id: 'hq-m4', subject: '數學｜翰林四上 U7 三角形與全等',
+          q: '三個邊都一樣長的三角形叫作什麼？它的每一個角都是幾度？',
+          options: ['正三角形，每個角 60°', '等腰三角形，每個角 90°', '直角三角形，每個角 45°', '正三角形，每個角 90°'], answerIdx: 0,
+          explain: '正三角形三邊等長、三角相等，三角形內角和 180° ÷ 3 = 60°！',
+          linkLabel: '📐 均一 U7 三角形與全等', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-4/m-g4-hanlin'
+        },
+        {
+          id: 'hq-m5', subject: '數學｜翰林四上 U9 二位小數',
+          q: '計算二位小數加法：2.45 + 1.38 等於多少？（注意小數點對齊與進位！）',
+          options: ['3.73', '3.83', '3.82', '4.83'], answerIdx: 1,
+          explain: '百分位 5+8=13 寫 3 進 1，十分位 4+3+1=8，個位 2+1=3，答案是 3.83！',
+          linkLabel: '📐 均一 U9 二位小數', linkUrl: 'https://www.junyiacademy.org/course-compare/math-grade-4/m-g4-hanlin'
+        },
+        {
+          id: 'hq-c1', subject: '國語｜康軒四上 L10〈奇幻旋律〉',
+          q: '形容一個人的想像力非常神奇豐富、不受拘束，應該用本週聯絡簿的哪一個成語？',
+          options: ['千山萬水', '山珍海味', '天馬行空', '一轉眼'], answerIdx: 2,
+          explain: '「天馬行空」形容想像力奔放、才思豪放不受拘束！',
+          linkLabel: '📖 教育部國語辭典', linkUrl: 'https://dict.concised.moe.edu.tw/search.jsp'
+        },
+        {
+          id: 'hq-c2', subject: '國語｜康軒四上 L10〈奇幻旋律〉',
+          q: '哪一個成語用來形容非常豐盛美味的山產與海產佳餚？',
+          options: ['天馬行空', '千山萬水', '輕薄薄', '山珍海味'], answerIdx: 3,
+          explain: '「山珍海味」形容非常珍貴豐盛的各種美食！',
+          linkLabel: '📚 學習吧 康軒四上國語', linkUrl: 'https://www.learnmode.net/course/567063/content'
+        },
+        {
+          id: 'hq-s1', subject: '自然｜南一四上 單元4 電路好好玩',
+          q: '下列哪一種物品屬於「電的導體」，接進通路可以讓小燈泡發亮？',
+          options: ['金屬迴紋針', '塑膠尺', '橡皮擦', '乾木頭筷子'], answerIdx: 0,
+          explain: '金屬（鐵、銅、鋁等）容易導電是導體；塑膠、橡膠、乾木頭是不導電的絕緣體！',
+          linkLabel: '🔬 均一國小自然', linkUrl: 'https://www.junyiacademy.org/junyi-science'
+        },
+        {
+          id: 'hq-s2', subject: '自然｜南一四上 單元4 電路好好玩',
+          q: '把兩顆電池「串聯」接在同一個燈泡電路上，燈泡的亮度會怎麼變化？',
+          options: ['完全不亮', '變得更亮', '比一顆電池更暗', '馬上變成彩色'], answerIdx: 1,
+          explain: '電池串聯會增加電壓，讓電路中的小燈泡變得更亮！',
+          linkLabel: '🔬 均一國小自然', linkUrl: 'https://www.junyiacademy.org/junyi-science'
+        },
+        {
+          id: 'hq-so1', subject: '社會｜康軒四上 單元三 家鄉的老街',
+          q: '台灣家鄉傳統老街商店門前常設有「亭仔腳（騎樓）」，最主要的功能是什麼？',
+          options: ['用來停放大型貨櫃車', '用來種植水稻', '遮陽擋雨、方便行人逛街做生意', '用來當作游泳池'], answerIdx: 2,
+          explain: '騎樓可以遮蔽烈日與大雨，讓行人舒適逛街，是台灣傳統老街的重要特色！',
+          linkLabel: '📚 學習吧 康軒四上社會', linkUrl: 'https://www.learnmode.net/course/567070/content'
+        },
+        {
+          id: 'hq-e1', subject: '英語｜翰林 Here We Go 3（Unit 3）',
+          q: '問「這些是什麼？」並回答「它們是書本」，哪一句英文完全正確？',
+          options: ['What is these? It is books.', 'What are this? They are book.', 'Do you want these? Yes, I am.', 'What are these? They are books.'], answerIdx: 3,
+          explain: 'these 是複數，搭配 be 動詞 are，回答用 They are + 複數名詞 books！',
+          linkLabel: '🗣️ 酷英網 Cool English', linkUrl: 'https://www.coolenglish.edu.tw/'
+        },
+        {
+          id: 'hq-e2', subject: '英語｜翰林 Here We Go 3（Unit 4）',
+          q: '同學問你 "Do you want some pizza?"，如果你想要，最正確禮貌的回答是？',
+          options: ['Yes, please!', 'Yes, it is.', 'No, I am not.', 'They are pizzas.'], answerIdx: 0,
+          explain: '禮貌接受別人的食物邀請時，最標準的回答是 "Yes, please!"！',
+          linkLabel: '🗣️ 酷英網 Cool English', linkUrl: 'https://www.coolenglish.edu.tw/'
+        }
+      ];
+
+      function createDefaultDefense() {
+        const today = getTodayISO();
+        return {
+          lastPractice: {
+            piano: today,
+            violin: today,
+            homework: today
+          },
+          invasions: [],
+          defenseLog: [],
+          victoriesCount: 0
+        };
+      }
+
       function createDefaultState() {
         return {
           trainerName: '梓宸訓練家',
@@ -1662,8 +2004,21 @@
             { id: 'rw-4', icon: '🧊', title: '新積木 / 競速魔方升級基金 $150', cost: 800, note: '累積換自己喜歡的裝備' },
             { id: 'rw-5', icon: '👑', title: '期末考前三名・傳說級大禮盒', cost: 1500, note: '1/8–1/9 期末考達成前三名額外解鎖！' }
           ],
-          redemptionLog: []
+          redemptionLog: [],
+          defense: createDefaultDefense()
         };
+      }
+
+      function ensureDefenseShape(targetState) {
+        const def = createDefaultDefense();
+        if (!targetState.defense || typeof targetState.defense !== 'object') {
+          targetState.defense = def;
+          return;
+        }
+        targetState.defense.lastPractice = Object.assign({}, def.lastPractice, targetState.defense.lastPractice || {});
+        if (!Array.isArray(targetState.defense.invasions)) targetState.defense.invasions = [];
+        if (!Array.isArray(targetState.defense.defenseLog)) targetState.defense.defenseLog = [];
+        if (typeof targetState.defense.victoriesCount !== 'number') targetState.defense.victoriesCount = 0;
       }
 
       function migrateLegacyDefaults(targetState, baseState) {
@@ -1714,6 +2069,7 @@
             targetState.milestones.dailyNutrition = baseState.milestones.dailyNutrition;
           }
         }
+        ensureDefenseShape(targetState);
       }
 
       function loadState() {
@@ -1831,6 +2187,12 @@
           } else if (type === 'link') {
             beep(698, 0, 0.08, 0.06);
             beep(880, 0.07, 0.11, 0.07);
+          } else if (type === 'alarm') {
+            beep(660, 0, 0.12, 0.09, 'sawtooth');
+            beep(520, 0.14, 0.14, 0.09, 'sawtooth');
+            beep(660, 0.30, 0.14, 0.09, 'sawtooth');
+          } else if (type === 'victory') {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => beep(f, i * 0.07, 0.16, 0.1, 'triangle'));
           } else {
             beep(392, 0, 0.05, 0.05);
           }
@@ -1848,7 +2210,7 @@
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
-        'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog'
+        'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense'
       ];
 
       function buildCloudPayload() {
@@ -1899,6 +2261,7 @@
           if (state.viewMode === 'planner') renderPlannerView();
           if (state.viewMode === 'rewards') renderRewardsView();
           if (state.viewMode === 'list') renderListView();
+          if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
 
           if (showNotice && remoteData._lastWriter !== deviceClientId) {
             const prof = getEditorProfile(updatedBy);
@@ -2035,6 +2398,7 @@
       async function initSupabaseCloud() {
         if (!sbClient) {
           updateSyncUI();
+          evaluateDefenseInvasions(true);
           return;
         }
         updateSyncUI();
@@ -2066,6 +2430,7 @@
               playTone('capture');
               showToast(`☁️ 已登入 ${prof.role}！iPad 與電腦將自動即時同步`);
               await pullCloudState(false);
+              evaluateDefenseInvasions(true);
             } else {
               showToast('🔒 此信箱不在家族白名單內，僅能唯讀檢視');
             }
@@ -2075,11 +2440,12 @@
         });
 
         await pullCloudState(false);
+        evaluateDefenseInvasions(true);
         subscribeCloudRealtime();
 
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
-            pullCloudState(false);
+            pullCloudState(false).then(() => evaluateDefenseInvasions(true));
           } else if (cloudPushTimer && canEdit()) {
             scheduleCloudPush(true);
           }
@@ -2228,6 +2594,7 @@
         }
         lastEvoStage = stats.stageIdx;
         updateAuthUI();
+        updateDefenseHUD();
       }
 
       function updateAuthUI() {
@@ -2246,6 +2613,501 @@
           btn.style.color = 'var(--foreground, #f1f5f9)';
         }
         updateSyncUI();
+      }
+
+      // === Planet Defense Runtime Engine ===
+      let activeBattleInvasionId = null;
+      let battleQuizSolved = false;
+      let defenseTimerSec = 600;
+      let defenseTimerHandle = null;
+
+      function pickRandomItem(arr, excludeId = null) {
+        if (!Array.isArray(arr) || arr.length === 0) return null;
+        const pool = excludeId && arr.length > 1 ? arr.filter(x => x.id !== excludeId) : arr;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function getChallengesForCategory(cat) {
+        if (cat === 'piano') return PIANO_DEFENSE_CHALLENGES;
+        if (cat === 'violin') return VIOLIN_DEFENSE_CHALLENGES;
+        return HOMEWORK_DEFENSE_CHALLENGES;
+      }
+
+      function getInvasionForNode(nodeId) {
+        ensureDefenseShape(state);
+        return state.defense.invasions.find(inv => inv.nodeId === nodeId) || null;
+      }
+
+      function updateDefenseHUD() {
+        ensureDefenseShape(state);
+        const btn = document.getElementById('btnDefenseRadar');
+        if (!btn) return;
+        const count = state.defense.invasions.length;
+        if (count > 0) {
+          btn.classList.remove('defense-safe');
+          btn.classList.add('defense-alert');
+          btn.textContent = `🚨 防衛中 (${count})`;
+        } else {
+          btn.classList.remove('defense-alert');
+          btn.classList.add('defense-safe');
+          btn.textContent = '🛡️ 星球安全';
+        }
+      }
+
+      function logDefenseEvent(text) {
+        ensureDefenseShape(state);
+        const nowStr = new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+        state.defense.defenseLog.unshift({ time: nowStr, text });
+        if (state.defense.defenseLog.length > 20) state.defense.defenseLog.length = 20;
+      }
+
+      function createInvasionRecord(category, customReason = '') {
+        const meta = DEFENSE_CATEGORIES[category] || DEFENSE_CATEGORIES.homework;
+        const enemy = pickRandomItem(DEFENSE_ENEMIES);
+        const challenge = pickRandomItem(getChallengesForCategory(category));
+        const quiz = category === 'homework' ? pickRandomItem(HOMEWORK_QUIZ_POOL) : null;
+        const today = getTodayISO();
+        return {
+          id: `inv-${category}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          category,
+          nodeId: meta.nodeId,
+          planetLabel: meta.label,
+          enemyId: enemy.id,
+          enemyName: enemy.name,
+          enemyBadge: enemy.badge,
+          enemyEmoji: enemy.emoji,
+          enemyColor: enemy.color,
+          enemyQuote: enemy.quote,
+          reason: customReason || meta.defaultReason,
+          startedDate: today,
+          attackDay: 1,
+          penalizedUpToDay: 0,
+          lastPenaltyDate: '',
+          totalDeducted: 0,
+          challengeId: challenge.id,
+          challengeTitle: challenge.title,
+          challengeDesc: challenge.desc,
+          quizId: quiz ? quiz.id : null
+        };
+      }
+
+      function applyPenaltiesForInvasions() {
+        ensureDefenseShape(state);
+        const today = getTodayISO();
+        let totalNewPenalty = 0;
+        const notes = [];
+
+        state.defense.invasions.forEach(inv => {
+          const currentDay = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+          inv.attackDay = currentDay;
+          if (inv.lastPenaltyDate === today) return;
+
+          const startDay = Math.max(1, (inv.penalizedUpToDay || 0) + 1);
+          let invPenalty = 0;
+          for (let d = startDay; d <= currentDay; d++) {
+            invPenalty += getInvasionDailyPenalty(d);
+          }
+          if (invPenalty > 0) {
+            const actualDeduct = Math.min(state.walletPoints, invPenalty);
+            state.walletPoints = Math.max(0, state.walletPoints - invPenalty);
+            inv.totalDeducted = (inv.totalDeducted || 0) + invPenalty;
+            inv.penalizedUpToDay = currentDay;
+            inv.lastPenaltyDate = today;
+            totalNewPenalty += invPenalty;
+            const msg = `🚨 ${inv.enemyName} 攻擊【${inv.planetLabel}】第 ${currentDay} 天，搶走 -${invPenalty} 聯盟幣${actualDeduct < invPenalty ? '（餘額歸 0）' : ''}！`;
+            notes.push(msg);
+            logDefenseEvent(msg);
+          }
+        });
+        return { totalNewPenalty, notes };
+      }
+
+      function evaluateDefenseInvasions(allowAutoSave = true) {
+        ensureDefenseShape(state);
+        if (sbClient && !canEdit()) {
+          updateDefenseHUD();
+          updateHintBanner();
+          return;
+        }
+        const today = getTodayISO();
+        let changed = false;
+
+        // 1. Check 7 days without Piano practice
+        const pianoDays = diffDaysISO(state.defense.lastPractice.piano, today);
+        if (pianoDays >= 7 && !state.defense.invasions.some(i => i.category === 'piano')) {
+          state.defense.invasions.push(createInvasionRecord('piano', `鋼琴已經 ${pianoDays} 天沒有練習了！火箭隊／勁敵趁機攻擊鋼琴星球！`));
+          changed = true;
+        }
+
+        // 2. Check 7 days without Violin practice
+        const violinDays = diffDaysISO(state.defense.lastPractice.violin, today);
+        if (violinDays >= 7 && !state.defense.invasions.some(i => i.category === 'violin')) {
+          state.defense.invasions.push(createInvasionRecord('violin', `小提琴已經 ${violinDays} 天沒有練習了！敵人來搶攻小提琴星球！`));
+          changed = true;
+        }
+
+        // 3. Check school-day missing homework (if yesterday was Mon-Fri and homework not marked handed-in)
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yDow = yesterday.getDay(); // 1-5 = Mon-Fri
+        const hwDays = diffDaysISO(state.defense.lastPractice.homework, today);
+        if (yDow >= 1 && yDow <= 5 && hwDays >= 1 && !state.defense.invasions.some(i => i.category === 'homework')) {
+          state.defense.invasions.push(createInvasionRecord('homework', '前一個上學日的學校作業未確認繳交，敵人突襲學業主線星！'));
+          changed = true;
+        }
+
+        // 4. Apply daily escalating coin penalties (Day 1: -1, Day 2: -5, Day 3: -10, Day 4: -15, Day 5: -20...)
+        const { totalNewPenalty, notes } = applyPenaltiesForInvasions();
+        if (totalNewPenalty > 0) changed = true;
+
+        if (changed && allowAutoSave) {
+          saveState(true);
+          updateHUD(false);
+          updateHintBanner();
+          if (selectedNodeId) renderInspector();
+          if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+          if (totalNewPenalty > 0) {
+            playTone('alarm');
+            showToast(notes[0] || `🚨 敵人攻擊星球！已扣 -${totalNewPenalty} 聯盟幣，快點敵人防守！`);
+          }
+        } else {
+          updateDefenseHUD();
+          updateHintBanner();
+        }
+      }
+
+      function spawnManualInvasion(category, customReason = '') {
+        if (!requireEdit()) return;
+        ensureDefenseShape(state);
+        const existing = state.defense.invasions.find(i => i.category === category);
+        if (existing) {
+          closeModal('defenseRadarModal');
+          openDefenseBattleModal(existing.id);
+          showToast(`🚨 ${existing.planetLabel} 已經被 ${existing.enemyName} 攻擊中，快消滅敵人！`);
+          return;
+        }
+        const inv = createInvasionRecord(category, customReason);
+        state.defense.invasions.push(inv);
+        const { totalNewPenalty } = applyPenaltiesForInvasions();
+        saveState(true);
+        updateHUD(false);
+        updateHintBanner();
+        if (selectedNodeId) renderInspector();
+        if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+
+        const targetNode = state.nodes.find(n => n.id === inv.nodeId);
+        if (targetNode) {
+          const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+          const p = getNodeDisplayPos(targetNode, nMap);
+          spawnBurst(p.x, p.y, '#ef4444', 28);
+          spawnFloatingText(p.x, p.y - 26, `🚨 敵人入侵！-${totalNewPenalty || 1} 幣`, '#fca5a5');
+        }
+        playTone('alarm');
+        showToast(`🚨 警報！${inv.enemyName} 正在攻擊【${inv.planetLabel}】！首日扣 -${totalNewPenalty || 1} 聯盟幣，快點敵人迎戰！`);
+      }
+
+      function markPracticeToday(category, silent = false) {
+        ensureDefenseShape(state);
+        const today = getTodayISO();
+        if (!state.defense.lastPractice) state.defense.lastPractice = {};
+        state.defense.lastPractice[category] = today;
+        if (!silent) {
+          const meta = DEFENSE_CATEGORIES[category];
+          saveState(true);
+          updateHUD(false);
+          if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+          playTone('step');
+          showToast(`✅ 已記錄今日完成【${meta ? meta.label : category}】，7 天安全防護罩重新充能！`);
+        }
+      }
+
+      function stopDefenseTimer() {
+        if (defenseTimerHandle) {
+          clearInterval(defenseTimerHandle);
+          defenseTimerHandle = null;
+        }
+        const btn = document.getElementById('btnDefenseTimerToggle');
+        if (btn) btn.textContent = '▶️ 開始計時';
+      }
+
+      function updateDefenseTimerDisplay() {
+        const el = document.getElementById('defenseTimerDisplay');
+        if (!el) return;
+        const m = String(Math.floor(defenseTimerSec / 60)).padStart(2, '0');
+        const s = String(defenseTimerSec % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+      }
+
+      function getEnemyWorldPos(inv, nMap) {
+        const node = state.nodes.find(n => n.id === inv.nodeId);
+        if (!node) return null;
+        const p = getNodeDisplayPos(node, nMap);
+        const r = getNodeRadius(node);
+        const side = p.x >= 0 ? 1 : -1;
+        const bobX = Math.cos(animTime * 2.4 + (inv.category === 'piano' ? 0 : 2)) * 7;
+        const bobY = Math.sin(animTime * 3.1 + (inv.category === 'violin' ? 1.5 : 0)) * 9;
+        return {
+          x: p.x + side * (r + 54) + bobX,
+          y: p.y - 34 + bobY,
+          px: p.x,
+          py: p.y,
+          pr: r
+        };
+      }
+
+      function findEnemyAt(wx, wy) {
+        ensureDefenseShape(state);
+        if (!state.defense.invasions.length) return null;
+        const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+        for (let i = state.defense.invasions.length - 1; i >= 0; i--) {
+          const inv = state.defense.invasions[i];
+          const pos = getEnemyWorldPos(inv, nMap);
+          if (!pos) continue;
+          if (Math.hypot(wx - pos.x, wy - pos.y) <= 40) return inv;
+        }
+        return null;
+      }
+
+      function openDefenseBattleModal(invasionId) {
+        ensureDefenseShape(state);
+        const inv = state.defense.invasions.find(i => i.id === invasionId);
+        if (!inv) {
+          showToast('這名敵人已經被消滅囉！');
+          return;
+        }
+        stopDefenseTimer();
+        defenseTimerSec = 600;
+        activeBattleInvasionId = inv.id;
+        battleQuizSolved = inv.category !== 'homework';
+        renderDefenseBattleModal();
+        openModal('defenseBattleModal');
+      }
+
+      function renderDefenseBattleModal() {
+        ensureDefenseShape(state);
+        const inv = state.defense.invasions.find(i => i.id === activeBattleInvasionId);
+        if (!inv) { closeModal('defenseBattleModal'); return; }
+
+        const today = getTodayISO();
+        const dayNum = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+        const todayPen = getInvasionDailyPenalty(dayNum);
+        const nextPen = getInvasionDailyPenalty(dayNum + 1);
+
+        document.getElementById('defenseBattleTitle').textContent = `🚨 星球防衛戰！擊退【${inv.enemyName}】`;
+        document.getElementById('defenseBattleEnemyBanner').innerHTML = `
+          <div style="width:58px; height:58px; border-radius:50%; background:${inv.enemyColor}; border:3px solid #fef08a; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; box-shadow:0 0 18px ${inv.enemyColor};">
+            ${inv.enemyEmoji}
+          </div>
+          <div style="min-width:0; flex:1;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <strong style="font-size:15.5px; color:#ffffff;">${inv.enemyName}</strong>
+              <span style="padding:2px 8px; border-radius:999px; font-size:11px; font-weight:900; background:rgba(239,68,68,0.35); color:#fecaca;">攻擊目標：${inv.planetLabel}</span>
+            </div>
+            <div style="font-size:12.5px; color:#fca5a5; font-weight:700; margin-top:3px;">⚠️ ${inv.reason}</div>
+            <div style="font-size:12px; color:#cbd5e1; font-style:italic; margin-top:2px;">「${inv.enemyQuote}」</div>
+          </div>
+        `;
+
+        document.getElementById('defensePenaltyStrip').innerHTML = `
+          🪙 <strong>入侵第 ${dayNum} 天</strong>｜今日已扣 <strong>-${todayPen} 聯盟幣</strong>（累計已損失 ${inv.totalDeducted || todayPen} 幣）<br />
+          ⏰ 若今天不擊退敵人，<strong>明天（第 ${dayNum + 1} 天）將再扣 -${nextPen} 聯盟幣</strong>！（遞增規則：1 → 5 → 10 → 15 → 20…）
+        `;
+
+        document.getElementById('defenseChallengeTitle').textContent = inv.challengeTitle;
+        document.getElementById('defenseChallengeDesc').textContent = inv.challengeDesc;
+
+        const musicWrap = document.getElementById('defenseMusicTimerWrap');
+        const hwWrap = document.getElementById('defenseHomeworkQuizWrap');
+        const confirmCheck = document.getElementById('defenseConfirmCheck');
+        const confirmLabel = document.getElementById('defenseConfirmLabel');
+        if (confirmCheck) confirmCheck.checked = false;
+
+        if (inv.category === 'homework') {
+          musicWrap.style.display = 'none';
+          hwWrap.style.display = 'flex';
+          confirmLabel.textContent = '✅ 我已經把缺交的學校作業補寫完並放進書包準備補繳（爸媽確認）';
+
+          let quiz = HOMEWORK_QUIZ_POOL.find(q => q.id === inv.quizId);
+          if (!quiz) {
+            quiz = pickRandomItem(HOMEWORK_QUIZ_POOL);
+            inv.quizId = quiz.id;
+          }
+          document.getElementById('defenseQuizSubjectBadge').textContent = `🧠 對應單元解題關卡：${quiz.subject}`;
+          document.getElementById('defenseQuizQuestion').textContent = quiz.q;
+          document.getElementById('defenseQuizOptions').innerHTML = quiz.options.map((opt, idx) => `
+            <button type="button" class="defense-quiz-opt ${battleQuizSolved && idx === quiz.answerIdx ? 'correct' : ''}" data-quiz-opt="${idx}">
+              ${String.fromCharCode(65 + idx)}. ${opt}
+            </button>
+          `).join('');
+          const fb = document.getElementById('defenseQuizFeedback');
+          if (battleQuizSolved) {
+            fb.style.display = 'block';
+            fb.style.background = 'rgba(34,197,94,0.16)';
+            fb.style.color = '#86efac';
+            fb.textContent = `🎉 答對了！${quiz.explain}`;
+          } else {
+            fb.style.display = 'none';
+            fb.textContent = '';
+          }
+          document.getElementById('defenseQuizResourceLink').innerHTML = quiz.linkUrl
+            ? `<a class="resource-link" href="${quiz.linkUrl}" target="_blank" rel="noopener noreferrer">${quiz.linkLabel || '📚 前往單元複習'} ↗</a>`
+            : '';
+        } else {
+          musicWrap.style.display = 'flex';
+          hwWrap.style.display = 'none';
+          updateDefenseTimerDisplay();
+          confirmLabel.textContent = inv.category === 'piano'
+            ? '✅ 我已完成鋼琴加碼 10 分鐘防衛特訓（爸媽確認）'
+            : '✅ 我已完成小提琴加碼 10 分鐘防衛特訓（爸媽確認）';
+        }
+      }
+
+      function rerollDefenseChallenge() {
+        if (!requireEdit()) return;
+        const inv = state.defense.invasions.find(i => i.id === activeBattleInvasionId);
+        if (!inv) return;
+        const next = pickRandomItem(getChallengesForCategory(inv.category), inv.challengeId);
+        if (next) {
+          inv.challengeId = next.id;
+          inv.challengeTitle = next.title;
+          inv.challengeDesc = next.desc;
+          saveState(true);
+          renderDefenseBattleModal();
+          playTone('click');
+          showToast('🎲 已重抽新的隨機防衛挑戰！');
+        }
+      }
+
+      function rerollDefenseQuiz() {
+        if (!requireEdit()) return;
+        const inv = state.defense.invasions.find(i => i.id === activeBattleInvasionId);
+        if (!inv || inv.category !== 'homework') return;
+        const next = pickRandomItem(HOMEWORK_QUIZ_POOL, inv.quizId);
+        if (next) {
+          inv.quizId = next.id;
+          battleQuizSolved = false;
+          saveState(true);
+          renderDefenseBattleModal();
+          playTone('click');
+          showToast(`🎲 已換一題：${next.subject}`);
+        }
+      }
+
+      function defeatActiveEnemy() {
+        if (!requireEdit()) return;
+        ensureDefenseShape(state);
+        const idx = state.defense.invasions.findIndex(i => i.id === activeBattleInvasionId);
+        if (idx === -1) { closeModal('defenseBattleModal'); return; }
+        const inv = state.defense.invasions[idx];
+
+        if (inv.category === 'homework' && !battleQuizSolved) {
+          showToast('🧠 請先答對上方的四年級對應單元題目才能發射十萬伏特喔！');
+          playTone('alarm');
+          return;
+        }
+        const checked = document.getElementById('defenseConfirmCheck')?.checked;
+        if (!checked) {
+          showToast('✅ 請先完成挑戰並勾選下方的確認方塊喔！');
+          return;
+        }
+
+        stopDefenseTimer();
+        state.defense.invasions.splice(idx, 1);
+        state.defense.lastPractice[inv.category] = getTodayISO();
+        state.defense.victoriesCount = (state.defense.victoriesCount || 0) + 1;
+
+        // Also light up the defended planet node to 100% as a reward for fighting back!
+        const targetNode = state.nodes.find(n => n.id === inv.nodeId);
+        if (targetNode && targetNode.kind === 'task' && targetNode.progress < 100) {
+          targetNode.progress = 100;
+        }
+
+        const winMsg = `⚡ 擊退 ${inv.enemyName}！成功守護【${inv.planetLabel}】（完成：${inv.challengeTitle}）`;
+        logDefenseEvent(winMsg);
+        saveState(true);
+        closeModal('defenseBattleModal');
+        activeBattleInvasionId = null;
+
+        if (targetNode) {
+          const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+          const p = getNodeDisplayPos(targetNode, nMap);
+          spawnBurst(p.x, p.y, '#facc15', 38);
+          spawnBurst(p.x, p.y, '#22c55e', 24);
+          spawnFloatingText(p.x, p.y - 24, '⚡ 擊退敵人！星球安全！', '#4ade80');
+        }
+        updateHUD(true);
+        updateHintBanner();
+        if (selectedNodeId) renderInspector();
+        if (state.viewMode === 'list') renderListView();
+        if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+        playTone('victory');
+        showToast(`🎉 漂亮防守！${inv.enemyName} 被十萬伏特打飛，【${inv.planetLabel}】危機解除，不再扣聯盟幣！`);
+      }
+
+      function openDefenseRadarModal() {
+        evaluateDefenseInvasions(true);
+        renderDefenseRadarModal();
+        openModal('defenseRadarModal');
+      }
+
+      function renderDefenseRadarModal() {
+        ensureDefenseShape(state);
+        const today = getTodayISO();
+        const activeWrap = document.getElementById('defenseActiveListWrap');
+        const invs = state.defense.invasions;
+
+        if (invs.length === 0) {
+          activeWrap.innerHTML = `<div style="padding:10px 12px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.38); font-size:13px; font-weight:800; color:#86efac;">
+            ✨ 宇宙雷達掃描完成：目前沒有敵人入侵！累計已擊退 ${state.defense.victoriesCount || 0} 次敵人攻擊！
+          </div>`;
+        } else {
+          activeWrap.innerHTML = invs.map(inv => {
+            const dNum = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+            const curPen = getInvasionDailyPenalty(dNum);
+            const nextPen = getInvasionDailyPenalty(dNum + 1);
+            return `<div style="padding:11px 12px; border-radius:12px; background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div style="min-width:0;">
+                <div style="font-size:14px; font-weight:900; color:#fecaca;">${inv.enemyEmoji} ${inv.enemyName} 正在攻擊【${inv.planetLabel}】</div>
+                <div style="font-size:12px; color:#fde047; font-weight:700; margin-top:2px;">第 ${dNum} 天（今日 -${curPen} 幣・明日將扣 -${nextPen} 幣）</div>
+              </div>
+              <button type="button" class="primary-btn" data-open-battle="${inv.id}" style="white-space:nowrap; background:#ef4444; color:#ffffff; min-height:36px;">⚔️ 點此迎戰</button>
+            </div>`;
+          }).join('');
+        }
+
+        const statusGrid = document.getElementById('defenseStatusGrid');
+        statusGrid.innerHTML = ['piano', 'violin', 'homework'].map(cat => {
+          const meta = DEFENSE_CATEGORIES[cat];
+          const last = state.defense.lastPractice[cat] || today;
+          const daysAgo = diffDaysISO(last, today);
+          const activeInv = invs.find(i => i.category === cat);
+          const statusText = activeInv
+            ? `<span style="color:#f87171; font-weight:900;">🚨 被攻擊中（第 ${activeInv.attackDay || 1} 天）</span>`
+            : (cat === 'homework'
+              ? `<span style="color:#4ade80; font-weight:800;">✅ 上次確認繳交：${last}</span>`
+              : `<span style="color:${daysAgo >= 5 ? '#facc15' : '#4ade80'}; font-weight:800;">距上次練習 ${daysAgo} 天 / 7 天警戒（上次：${last}）</span>`);
+
+          return `<div style="padding:10px 12px; border-radius:12px; background:var(--background, #071124); border:1px solid ${activeInv ? '#ef4444' : 'rgba(148,163,184,0.24)'}; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:14px; font-weight:900;">${meta.label}</div>
+              <div style="font-size:12px; margin-top:2px;">${statusText}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${activeInv
+                ? `<button type="button" class="primary-btn" data-open-battle="${activeInv.id}" style="min-height:32px; padding:4px 10px; font-size:12px; background:#ef4444; color:#fff;">⚔️ 迎戰防守</button>`
+                : `<button type="button" class="secondary-btn" data-mark-practice="${cat}" style="min-height:32px; padding:4px 10px; font-size:12px; color:#86efac; border-color:rgba(34,197,94,0.45);">✅ 今日已${cat === 'homework' ? '交' : '練'}</button>
+                   <button type="button" class="danger-btn" data-summon-enemy="${cat}" style="min-height:32px; padding:4px 10px; font-size:12px;">🚀 召喚敵人</button>`}
+            </div>
+          </div>`;
+        }).join('');
+
+        const logList = document.getElementById('defenseLogList');
+        const logs = state.defense.defenseLog || [];
+        logList.innerHTML = logs.length === 0
+          ? `<div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">尚無戰鬥或扣幣紀錄，繼續保持練琴與準時交作業！</div>`
+          : logs.map(l => `<div style="padding:6px 10px; border-radius:8px; background:var(--background, #071124); border:1px solid rgba(148,163,184,0.18); font-size:12px; color:#e2e8f0;">
+              <strong style="color:#7dd3fc;">[${l.time}]</strong> ${l.text}
+            </div>`).join('');
       }
 
       function renderAuthAllowlist(selectedEmail) {
@@ -2779,6 +3641,96 @@
           }
         });
 
+        // 3.5. Active Planet Defense Enemies (Team Rocket & Rival Trainers!)
+        ensureDefenseShape(state);
+        if (state.defense.invasions.length > 0) {
+          const todayIso = getTodayISO();
+          state.defense.invasions.forEach(inv => {
+            const pos = getEnemyWorldPos(inv, nMap);
+            if (!pos) return;
+            const pulse = 0.5 + 0.5 * Math.sin(animTime * 6.5);
+            const dayNum = Math.max(1, diffDaysISO(inv.startedDate, todayIso) + 1);
+            const curPen = getInvasionDailyPenalty(dayNum);
+
+            ctx.save();
+            // Red pulsing danger ring around attacked planet
+            ctx.beginPath();
+            ctx.arc(pos.px, pos.py, pos.pr + 11 + pulse * 6, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(239, 68, 68, ${(0.45 + pulse * 0.45).toFixed(2)})`;
+            ctx.lineWidth = 3.5;
+            ctx.setLineDash([7, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Attack laser beam from enemy to planet
+            const laserGrad = ctx.createLinearGradient(pos.x, pos.y, pos.px, pos.py);
+            laserGrad.addColorStop(0, inv.enemyColor || '#ef4444');
+            laserGrad.addColorStop(0.5, '#facc15');
+            laserGrad.addColorStop(1, 'rgba(239, 68, 68, 0.85)');
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            ctx.lineTo(pos.px, pos.py);
+            ctx.strokeStyle = laserGrad;
+            ctx.lineWidth = 3 + pulse * 2;
+            ctx.stroke();
+
+            // Moving attack spark along laser
+            const sparkT = (animTime * 1.45) % 1;
+            const sx = pos.x + (pos.px - pos.x) * sparkT;
+            const sy = pos.y + (pos.py - pos.y) * sparkT;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#fef08a';
+            ctx.fill();
+
+            // Enemy glowing danger aura
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 29 + pulse * 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+            ctx.fill();
+
+            // Enemy body emblem
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+            ctx.fillStyle = '#180912';
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = inv.enemyColor || '#ef4444';
+            ctx.stroke();
+
+            // Enemy emoji icon
+            ctx.font = '21px -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(inv.enemyEmoji || '🚀', pos.x, pos.y + 1);
+
+            // Rocket "R" or Rival badge pill on top-right
+            ctx.beginPath();
+            ctx.arc(pos.x + 17, pos.y - 17, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#ef4444';
+            ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 11px -apple-system, sans-serif';
+            ctx.fillText(inv.enemyBadge || 'R', pos.x + 17, pos.y - 16.5);
+            ctx.restore();
+
+            // Floating clickable warning label above enemy
+            drawWrappedLabel(
+              `🚨 點敵人防守！第${dayNum}天(-${curPen}幣)`,
+              pos.x,
+              pos.y - 38,
+              215,
+              12,
+              '#ffffff',
+              'rgba(220, 38, 38, 0.94)',
+              'center'
+            );
+          });
+        }
+
         // 4. Particles & Floating Text
         for (let i = bursts.length - 1; i >= 0; i--) {
           const b = bursts[i];
@@ -2846,6 +3798,12 @@
         pointerDownPos = pt;
         pointerMoved = false;
         const world = screenToWorld(pt.x, pt.y);
+        const enemyHit = findEnemyAt(world.x, world.y);
+        if (enemyHit) {
+          draggingNode = null;
+          panning = false;
+          return;
+        }
         const hit = findNodeAt(world.x, world.y);
 
         if (hit && state.viewMode === 'mindmap' && !linkMode && canEdit()) {
@@ -2893,7 +3851,13 @@
         if (draggingNode && pointerMoved) saveState();
         if (!pointerMoved && activePointers.size === 0) {
           const world = screenToWorld(pt.x, pt.y);
-          handleCanvasTap(findNodeAt(world.x, world.y));
+          const enemyHit = findEnemyAt(world.x, world.y);
+          if (enemyHit) {
+            playTone('alarm');
+            openDefenseBattleModal(enemyHit.id);
+          } else {
+            handleCanvasTap(findNodeAt(world.x, world.y));
+          }
         }
         if (activePointers.size === 0) {
           draggingNode = null;
@@ -2957,6 +3921,20 @@
         if (!node || node.kind !== 'task') return;
         const prev = node.progress || 0;
         node.progress = newProgress;
+
+        // Auto-refresh Planet Defense practice tracker when practicing Piano / Violin / Homework
+        ensureDefenseShape(state);
+        if (newProgress >= 50) {
+          if (nodeId === 't-piano' && !state.defense.invasions.some(i => i.category === 'piano')) {
+            markPracticeToday('piano', true);
+          } else if ((nodeId === 't-vsolo' || nodeId === 't-vorch') && !state.defense.invasions.some(i => i.category === 'violin')) {
+            markPracticeToday('violin', true);
+          }
+        }
+        if (nodeId === 't-hand' && newProgress >= 100 && !state.defense.invasions.some(i => i.category === 'homework')) {
+          markPracticeToday('homework', true);
+        }
+
         saveState();
 
         const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
@@ -3008,6 +3986,26 @@
           const el = document.getElementById(id);
           if (el) el.disabled = !editable;
         });
+
+        // Show Defense Alert inside Inspector if this planet is under attack!
+        const defAlert = document.getElementById('inspDefenseAlert');
+        const nodeInv = getInvasionForNode(node.id);
+        if (defAlert) {
+          if (nodeInv) {
+            const dNum = Math.max(1, diffDaysISO(nodeInv.startedDate, getTodayISO()) + 1);
+            const curPen = getInvasionDailyPenalty(dNum);
+            const nextPen = getInvasionDailyPenalty(dNum + 1);
+            defAlert.style.display = 'flex';
+            defAlert.innerHTML = `
+              <div style="font-size:13px; font-weight:900; color:#fecaca;">🚨 ${nodeInv.enemyEmoji} ${nodeInv.enemyName} 正在攻擊此星球！</div>
+              <div style="font-size:12px; color:#fde047; font-weight:700;">入侵第 ${dNum} 天（已扣 -${curPen} 幣・明日將扣 -${nextPen} 幣）</div>
+              <button type="button" class="primary-btn" data-insp-defend="${nodeInv.id}" style="background:#ef4444; color:#ffffff; min-height:36px;">⚔️ 立即迎戰・完成隨機挑戰消滅敵人！</button>
+            `;
+          } else {
+            defAlert.style.display = 'none';
+            defAlert.innerHTML = '';
+          }
+        }
 
         const isTask = node.kind === 'task';
         const isCore = node.kind === 'core';
@@ -3202,9 +4200,10 @@
                 <h2 style="margin:0; font-size:18px; font-weight:800;">📓 ${cb.dateLabel} 聯絡簿三部曲防漏網</h2>
                 <div style="font-size:13px; color:#7dd3fc; font-weight:600; margin-top:3px;">${cb.focus}</div>
               </div>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <input id="quickCbInput" class="text-input" style="width:210px; padding:7px 10px; font-size:13px;" placeholder="臨時加一項今日聯絡簿..." />
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <input id="quickCbInput" class="text-input" style="width:195px; padding:7px 10px; font-size:13px;" placeholder="臨時加一項今日聯絡簿..." />
                 <button id="btnAddCbItem" class="primary-btn" style="min-height:36px;">＋ 新增</button>
+                <button id="btnSummonHwEnemy" class="danger-btn" style="min-height:36px; font-size:12.5px;" title="如果今天有學校作業沒交，點此立刻召喚敵人攻擊學業星球！">🚨 作業缺交・召喚敵人</button>
               </div>
             </div>
             <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">
@@ -3500,6 +4499,7 @@
 
       function updateHintBanner() {
         if (linkMode) {
+          hintBanner.classList.remove('danger-mode');
           hintBanner.classList.add('link-mode');
           hintBanner.innerHTML = linkSourceId
             ? `<span>🔗 已選起點！請點選「第二個星球」建立神經突觸</span>`
@@ -3507,6 +4507,17 @@
           return;
         }
         hintBanner.classList.remove('link-mode');
+        ensureDefenseShape(state);
+        if (state.defense.invasions.length > 0) {
+          const inv = state.defense.invasions[0];
+          const today = getTodayISO();
+          const dNum = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+          const curPen = getInvasionDailyPenalty(dNum);
+          hintBanner.classList.add('danger-mode');
+          hintBanner.innerHTML = `<span>🚨 敵人入侵警報！${inv.enemyEmoji} ${inv.enemyName} 正在攻擊【${inv.planetLabel}】（第 ${dNum} 天已扣 -${curPen} 幣）→ <strong>點星圖上的敵人或點此立即迎戰！</strong></span>`;
+          return;
+        }
+        hintBanner.classList.remove('danger-mode');
         const sched = WEEKLY_SCHEDULE[state.selectedDay] || WEEKLY_SCHEDULE['1'];
         const tagLine = sched.tags.join(' ・ ');
         hintBanner.innerHTML = state.viewMode === 'neural'
@@ -4155,6 +5166,10 @@
           if (item) {
             item[field] = !item[field];
             syncContactBookToSchoolNodes();
+            const allPacked = cb.items.length > 0 && cb.items.every(i => i.packed);
+            if (allPacked && !state.defense.invasions.some(i => i.category === 'homework')) {
+              markPracticeToday('homework', true);
+            }
             saveState();
             updateHUD(true);
             renderPlannerView();
@@ -4176,6 +5191,17 @@
             playTone(u.level === 2 ? 'capture' : 'step');
             if (u.level === 2) showToast(`⭐ 期末考單元「${u.name.slice(0, 12)}…」達成滿分把握！`);
           }
+          return;
+        }
+
+        if (e.target.id === 'btnSummonHwEnemy') {
+          const cb = state.contactBook[state.selectedDay];
+          const missingItems = (cb?.items || []).filter(i => !i.packed).map(i => i.title);
+          const reason = missingItems.length > 0
+            ? `今日學校作業缺交（${missingItems.slice(0, 2).join('、')}${missingItems.length > 2 ? ' 等' : ''}），敵人突襲學業星球！`
+            : '今日學校作業尚未繳交，火箭隊趁機突襲學業主線星！';
+          spawnManualInvasion('homework', reason);
+          setViewMode('mindmap');
           return;
         }
 
@@ -4500,11 +5526,116 @@
         showToast('♻️ 已還原為梓宸專屬初始宇宙星圖並同步至雲端！');
       });
 
+      // Planet Defense System Event Listeners
+      document.getElementById('btnDefenseRadar').addEventListener('click', openDefenseRadarModal);
+      hintBanner.addEventListener('click', () => {
+        ensureDefenseShape(state);
+        if (!linkMode && state.defense.invasions.length > 0) {
+          openDefenseBattleModal(state.defense.invasions[0].id);
+        }
+      });
+      document.getElementById('inspDefenseAlert').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-insp-defend]');
+        if (btn) openDefenseBattleModal(btn.dataset.inspDefend);
+      });
+      document.getElementById('defenseRadarModal').addEventListener('click', (e) => {
+        const battleBtn = e.target.closest('[data-open-battle]');
+        if (battleBtn) {
+          closeModal('defenseRadarModal');
+          openDefenseBattleModal(battleBtn.dataset.openBattle);
+          return;
+        }
+        const markBtn = e.target.closest('[data-mark-practice]');
+        if (markBtn) {
+          if (!requireEdit()) return;
+          markPracticeToday(markBtn.dataset.markPractice, false);
+          return;
+        }
+        const summonBtn = e.target.closest('[data-summon-enemy]');
+        if (summonBtn) {
+          spawnManualInvasion(summonBtn.dataset.summonEnemy);
+          closeModal('defenseRadarModal');
+          if (state.viewMode !== 'mindmap' && state.viewMode !== 'neural') setViewMode('mindmap');
+        }
+      });
+
+      document.getElementById('btnRerollDefenseChallenge').addEventListener('click', rerollDefenseChallenge);
+      document.getElementById('btnRerollDefenseQuiz').addEventListener('click', rerollDefenseQuiz);
+      document.getElementById('btnDefeatEnemy').addEventListener('click', defeatActiveEnemy);
+
+      document.getElementById('defenseQuizOptions').addEventListener('click', (e) => {
+        const optBtn = e.target.closest('[data-quiz-opt]');
+        if (!optBtn) return;
+        const inv = state.defense.invasions.find(i => i.id === activeBattleInvasionId);
+        if (!inv) return;
+        const quiz = HOMEWORK_QUIZ_POOL.find(q => q.id === inv.quizId);
+        if (!quiz) return;
+        const picked = Number(optBtn.dataset.quizOpt);
+        const fb = document.getElementById('defenseQuizFeedback');
+
+        document.querySelectorAll('#defenseQuizOptions .defense-quiz-opt').forEach(b => {
+          b.classList.remove('correct', 'wrong');
+        });
+        if (picked === quiz.answerIdx) {
+          battleQuizSolved = true;
+          optBtn.classList.add('correct');
+          fb.style.display = 'block';
+          fb.style.background = 'rgba(34,197,94,0.16)';
+          fb.style.color = '#86efac';
+          fb.textContent = `🎉 答對了！${quiz.explain}（現在勾選下方確認補繳作業，即可消滅敵人！）`;
+          playTone('capture');
+        } else {
+          optBtn.classList.add('wrong');
+          fb.style.display = 'block';
+          fb.style.background = 'rgba(239,68,68,0.18)';
+          fb.style.color = '#fca5a5';
+          fb.textContent = '❌ 還差一點點！再仔細算一次或點下方複習連結，重新選一個答案！';
+          playTone('alarm');
+        }
+      });
+
+      document.getElementById('btnDefenseTimerToggle').addEventListener('click', () => {
+        const btn = document.getElementById('btnDefenseTimerToggle');
+        if (defenseTimerHandle) {
+          stopDefenseTimer();
+          return;
+        }
+        if (defenseTimerSec <= 0) defenseTimerSec = 600;
+        btn.textContent = '⏸️ 暫停計時';
+        playTone('step');
+        defenseTimerHandle = setInterval(() => {
+          defenseTimerSec = Math.max(0, defenseTimerSec - 1);
+          updateDefenseTimerDisplay();
+          if (defenseTimerSec <= 0) {
+            stopDefenseTimer();
+            const chk = document.getElementById('defenseConfirmCheck');
+            if (chk) chk.checked = true;
+            playTone('victory');
+            showToast('🎉 10 分鐘加碼特訓計時完成！快按「發射十萬伏特・消滅敵人」！');
+          }
+        }, 1000);
+      });
+
+      document.getElementById('btnDefenseTimerReset').addEventListener('click', () => {
+        stopDefenseTimer();
+        defenseTimerSec = 600;
+        updateDefenseTimerDisplay();
+        playTone('click');
+      });
+
       document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        btn.addEventListener('click', () => {
+          if (btn.dataset.close === 'defenseBattleModal') stopDefenseTimer();
+          closeModal(btn.dataset.close);
+        });
       });
       document.querySelectorAll('.modal-backdrop').forEach(bg => {
-        bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+        bg.addEventListener('click', (e) => {
+          if (e.target === bg) {
+            if (bg.id === 'defenseBattleModal') stopDefenseTimer();
+            bg.classList.remove('open');
+          }
+        });
       });
 
       window.addEventListener('resize', resizeCanvas);
