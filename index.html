@@ -1316,9 +1316,9 @@
 
       <div style="padding:10px 12px; border-radius:12px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.38); font-size:12.5px; color:#fecaca; line-height:1.55;">
         <strong>⚔️ 防衛規則：</strong><br />
-        • 🎹 <strong>鋼琴</strong>／🎻 <strong>小提琴</strong>超過 <strong>7 天</strong>未練習，或 📚 <strong>學校作業缺交</strong>，火箭隊／勁敵訓練家會立即入侵攻擊對應星球！<br />
+        • 🎹 <strong>鋼琴</strong>／🎻 <strong>小提琴</strong>若<strong>週間 2 天</strong>未練習，或 📚 <strong>學校作業缺交</strong>，火箭隊／勁敵訓練家會立即入侵攻擊對應星球！<br />
         • 🪙 <strong>未擊退將每日遞增扣聯盟幣</strong>：第 1 天扣 <strong>1</strong> → 第 2 天扣 <strong>5</strong> → 第 3 天扣 <strong>10</strong> → 第 4 天扣 <strong>15</strong> → 第 5 天扣 <strong>20</strong>…<br />
-        • ⚡ <strong>防守方式</strong>：點擊星圖上的敵人（或下方迎戰按鈕），完成隨機加碼挑戰／補繳作業＋解單元題即可消滅敵人！
+        • ⚡ <strong>防守方式</strong>：點擊星圖上的敵人（或下方迎戰按鈕），完成隨機加碼挑戰／補繳作業＋解單元題即可消滅敵人，並額外獲得 <strong>+80 升級經驗值 XP</strong>！
       </div>
 
       <div id="defenseActiveListWrap" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -1799,6 +1799,22 @@
         return Math.max(0, Math.floor((b - a) / (1000 * 60 * 60 * 24)));
       }
 
+      function countWeekdaysBetween(fromIso, toIso) {
+        if (!fromIso || !toIso) return 0;
+        const start = new Date(fromIso + 'T00:00:00');
+        const end = new Date(toIso + 'T00:00:00');
+        if (isNaN(start.getTime()) || isNaN(end.getTime()) || end <= start) return 0;
+        let count = 0;
+        const cur = new Date(start);
+        cur.setDate(cur.getDate() + 1);
+        while (cur <= end) {
+          const dow = cur.getDay();
+          if (dow >= 1 && dow <= 5) count++;
+          cur.setDate(cur.getDate() + 1);
+        }
+        return count;
+      }
+
       function getInvasionDailyPenalty(attackDay) {
         // 第1天扣1點，第2天扣5點，第3天扣10點，第4天扣15點，第5天扣20點...
         if (attackDay <= 0) return 0;
@@ -1807,8 +1823,8 @@
       }
 
       const DEFENSE_CATEGORIES = {
-        piano:    { key: 'piano',    nodeId: 't-piano', label: '🎹 鋼琴星球',     thresholdDays: 7, defaultReason: '鋼琴已超過 7 天未練習，敵人趁機襲擊音樂星系！' },
-        violin:   { key: 'violin',   nodeId: 't-vsolo', label: '🎻 小提琴星球',   thresholdDays: 7, defaultReason: '小提琴已超過 7 天未練習，敵人來挑戰弦樂首席寶座！' },
+        piano:    { key: 'piano',    nodeId: 't-piano', label: '🎹 鋼琴星球',     thresholdDays: 2, defaultReason: '鋼琴已連續週間 2 天未練習，敵人趁機襲擊音樂星系！' },
+        violin:   { key: 'violin',   nodeId: 't-vsolo', label: '🎻 小提琴星球',   thresholdDays: 2, defaultReason: '小提琴已連續週間 2 天未練習，敵人來挑戰弦樂首席寶座！' },
         homework: { key: 'homework', nodeId: 't-hand',  label: '📚 學校作業星球', thresholdDays: 1, defaultReason: '今日學校作業尚未繳交，敵人趁機偷襲學業主線星！' }
       };
 
@@ -2005,8 +2021,53 @@
             { id: 'rw-5', icon: '👑', title: '期末考前三名・傳說級大禮盒', cost: 1500, note: '1/8–1/9 期末考達成前三名額外解鎖！' }
           ],
           redemptionLog: [],
-          defense: createDefaultDefense()
+          defense: createDefaultDefense(),
+          progression: createDefaultProgression()
         };
+      }
+
+      // === Weekly Cumulative XP & RPG Level-Up System (Lv.1 -> Lv.2 -> ...) ===
+      const XP_PER_LEVEL = 1500;
+      const TRAINER_RANKS = [
+        '🌱 新手訓練家',
+        '⚡ 道館挑戰者',
+        '🔥 精英訓練家',
+        '💎 四天王候補',
+        '🏆 地區聯盟冠軍',
+        '🌌 宇宙傳說大師'
+      ];
+
+      function createDefaultProgression() {
+        return {
+          totalXp: 0,
+          level: 1,
+          shieldCards: 0
+        };
+      }
+
+      function ensureProgressionShape(targetState) {
+        const def = createDefaultProgression();
+        if (!targetState.progression || typeof targetState.progression !== 'object') {
+          targetState.progression = def;
+          return;
+        }
+        if (typeof targetState.progression.totalXp !== 'number' || isNaN(targetState.progression.totalXp)) targetState.progression.totalXp = 0;
+        if (typeof targetState.progression.level !== 'number' || targetState.progression.level < 1) targetState.progression.level = Math.floor(targetState.progression.totalXp / XP_PER_LEVEL) + 1;
+        if (typeof targetState.progression.shieldCards !== 'number' || targetState.progression.shieldCards < 0) targetState.progression.shieldCards = 0;
+      }
+
+      function isWeeklyCourseNode(node) {
+        return Boolean(node && node.kind === 'task' && Array.isArray(node.scheduleDays) && node.scheduleDays.length > 0);
+      }
+
+      function getRankTitleForLevel(level) {
+        const idx = Math.min(TRAINER_RANKS.length - 1, Math.max(0, (level || 1) - 1));
+        return TRAINER_RANKS[idx];
+      }
+
+      function getLevelCoinBonusPct(level) {
+        // 每升 1 級，結算聯盟幣永久加成 +5%（上限 +30%）
+        return Math.min(30, Math.max(0, ((level || 1) - 1) * 5));
       }
 
       function ensureDefenseShape(targetState) {
@@ -2070,6 +2131,7 @@
           }
         }
         ensureDefenseShape(targetState);
+        ensureProgressionShape(targetState);
       }
 
       function loadState() {
@@ -2210,7 +2272,7 @@
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
-        'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense'
+        'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
       ];
 
       function buildCloudPayload() {
@@ -2478,14 +2540,18 @@
         return wTotal === 0 ? 0 : Math.round(wSum / wTotal);
       }
 
-      // Weighted overall stats + Schoolwork Gate check
+      // Weighted overall stats + Schoolwork Gate check + Weekly Cumulative XP Level System
       function getOverallStats() {
+        ensureProgressionShape(state);
         const tasks = getTaskNodes();
+        const dayKey = state.selectedDay;
         let earnedScore = 0;
         let maxScore = 0;
         let weightedProgSum = 0;
         let weightTotal = 0;
         let doneCount = 0;
+        let weeklyCourseDone = 0;
+        let weeklyCourseTotal = 0;
 
         // School core 3-step anti-forget chain check
         const schoolCore = tasks.filter(t => t.isSchoolCore || t.parentId === 'hub-school');
@@ -2498,10 +2564,21 @@
           const xp = Number(t.xp) || 25;
           const w = Number(t.weight) || 1;
           const p = t.progress || 0;
-          maxScore += xp;
-          earnedScore += Math.round(xp * (p / 100));
-          weightedProgSum += p * w;
-          weightTotal += w;
+          const isWeekly = isWeeklyCourseNode(t);
+          const isScheduledToday = isWeekly && t.scheduleDays.includes(dayKey);
+
+          if (isWeekly) {
+            weeklyCourseTotal++;
+            if (p >= 100) weeklyCourseDone++;
+          }
+
+          // Daily tasks count every day; Weekly courses count on their scheduled weekday (no double-counting & no dragging down off-days!)
+          if (!isWeekly || isScheduledToday) {
+            maxScore += xp;
+            earnedScore += Math.round(xp * (p / 100));
+            weightedProgSum += p * w;
+            weightTotal += w;
+          }
           if (p >= 100) doneCount++;
         });
 
@@ -2510,10 +2587,21 @@
         const totalEarned = earnedScore + bonus;
         const weightedPct = weightTotal === 0 ? 0 : Math.round(weightedProgSum / weightTotal);
 
-        let stageIdx = 0;
-        if (weightedPct >= 95 && tasks.length > 0) stageIdx = 3;
-        else if (weightedPct >= 65) stageIdx = 2;
-        else if (weightedPct >= 30) stageIdx = 1;
+        // Weekly + Permanent Cumulative XP Level Calculation (100% = 1500 XP -> Lv.1 -> Lv.2 -> ...)
+        const settledToday = state.settledDays[dayKey] || 0;
+        const liveTodayDelta = Math.max(0, totalEarned - settledToday);
+        const effectiveTotalXp = (state.progression.totalXp || 0) + liveTodayDelta;
+        const level = Math.floor(effectiveTotalXp / XP_PER_LEVEL) + 1;
+        const xpInLevel = effectiveTotalXp % XP_PER_LEVEL;
+        const coreLevelPct = Math.round((xpInLevel / XP_PER_LEVEL) * 100);
+        const rankTitle = getRankTitleForLevel(level);
+        const coinBonusPct = getLevelCoinBonusPct(level);
+
+        let dailyStageIdx = 0;
+        if (weightedPct >= 95 && tasks.length > 0) dailyStageIdx = 3;
+        else if (weightedPct >= 65) dailyStageIdx = 2;
+        else if (weightedPct >= 30) dailyStageIdx = 1;
+        const stageIdx = Math.max(Math.min(3, level - 1), dailyStageIdx);
 
         return {
           total: tasks.length,
@@ -2525,7 +2613,15 @@
           schoolAvg,
           switchUnlocked,
           bonus,
-          stageIdx
+          stageIdx,
+          level,
+          effectiveTotalXp,
+          xpInLevel,
+          coreLevelPct,
+          rankTitle,
+          coinBonusPct,
+          weeklyCourseDone,
+          weeklyCourseTotal
         };
       }
 
@@ -2547,26 +2643,41 @@
       }
 
       function updateHUD(checkEvolution = false) {
+        ensureProgressionShape(state);
         const stats = getOverallStats();
         const partner = PARTNERS[state.partnerId] || PARTNERS.electric;
 
         // Live sync today's score into weeklyScores preview
         state.weeklyScores[state.selectedDay] = stats.earnedScore;
 
+        // Check permanent Level-Up (100% Core XP -> Lv.1 -> Lv.2 -> ...)!
+        if (checkEvolution && stats.level > state.progression.level && (!sbClient || canEdit())) {
+          const gainedLevels = stats.level - state.progression.level;
+          state.progression.level = stats.level;
+          const chestCoins = gainedLevels * 100;
+          state.walletPoints += chestCoins;
+          state.progression.shieldCards = (state.progression.shieldCards || 0) + gainedLevels;
+          saveState(true);
+          playTone('evolve');
+          spawnBurst(0, 0, '#facc15', 44);
+          spawnFloatingText(0, -30, `🎉 晉級 Lv.${stats.level}！+${chestCoins} 幣`, '#facc15');
+          showToast(`🎉 恭喜晉級 Lv.${stats.level}【${stats.rankTitle}】！獲得升級寶箱 +${chestCoins} 聯盟幣＋🛡️護盾卡＋結算加成 +${stats.coinBonusPct}%！`);
+        }
+
         document.getElementById('trainerTitle').textContent = state.trainerName || '梓宸訓練家';
-        document.getElementById('streakBadge').textContent = `🔥 ${state.streakDays || 1}天`;
-        document.getElementById('partnerStageText').textContent = `${partner.stages[stats.stageIdx]} (${stats.weightedPct}%)`;
+        document.getElementById('streakBadge').textContent = `Lv.${stats.level}・🔥${state.streakDays || 1}天`;
+        document.getElementById('partnerStageText').textContent = `${stats.rankTitle}｜${partner.stages[stats.stageIdx]}`;
         document.getElementById('partnerAvatar').innerHTML = getPartnerSVG(state.partnerId, stats.stageIdx, 32);
         document.getElementById('partnerAvatar').style.borderColor = partner.color;
 
-        document.getElementById('todayScoreText').textContent = `今日 ${stats.earnedScore} / ${stats.maxScore} 分`;
-        document.getElementById('walletPointsText').textContent = `🪙 ${state.walletPoints} 聯盟幣`;
-        document.getElementById('evoBarFill').style.width = `${stats.weightedPct}%`;
+        document.getElementById('todayScoreText').textContent = `Lv.${stats.level} 核心 ${stats.coreLevelPct}% (${stats.xpInLevel}/${XP_PER_LEVEL} XP)`;
+        document.getElementById('walletPointsText').textContent = `🪙 ${state.walletPoints} 聯盟幣${stats.coinBonusPct > 0 ? ` (+${stats.coinBonusPct}%)` : ''}`;
+        document.getElementById('evoBarFill').style.width = `${stats.coreLevelPct}%`;
 
         const gate = document.getElementById('switchGatePill');
         if (stats.switchUnlocked) {
           gate.classList.add('unlocked');
-          gate.textContent = '🔓 Switch＆獎勵門已解鎖 (+50分)';
+          gate.textContent = `🔓 Switch＆獎勵門已解鎖 (今日 ${stats.earnedScore}分)`;
         } else {
           gate.classList.remove('unlocked');
           gate.textContent = `🔒 學業主線 ${stats.schoolAvg}% (滿80%解鎖Switch)`;
@@ -2732,17 +2843,17 @@
         const today = getTodayISO();
         let changed = false;
 
-        // 1. Check 7 days without Piano practice
-        const pianoDays = diffDaysISO(state.defense.lastPractice.piano, today);
-        if (pianoDays >= 7 && !state.defense.invasions.some(i => i.category === 'piano')) {
-          state.defense.invasions.push(createInvasionRecord('piano', `鋼琴已經 ${pianoDays} 天沒有練習了！火箭隊／勁敵趁機攻擊鋼琴星球！`));
+        // 1. Check 2 weekdays without Piano practice
+        const pianoWeekdays = countWeekdaysBetween(state.defense.lastPractice.piano, today);
+        if (pianoWeekdays >= 2 && !state.defense.invasions.some(i => i.category === 'piano')) {
+          state.defense.invasions.push(createInvasionRecord('piano', `鋼琴已經連續週間 ${pianoWeekdays} 天沒有練習了！火箭隊／勁敵趁機攻擊鋼琴星球！`));
           changed = true;
         }
 
-        // 2. Check 7 days without Violin practice
-        const violinDays = diffDaysISO(state.defense.lastPractice.violin, today);
-        if (violinDays >= 7 && !state.defense.invasions.some(i => i.category === 'violin')) {
-          state.defense.invasions.push(createInvasionRecord('violin', `小提琴已經 ${violinDays} 天沒有練習了！敵人來搶攻小提琴星球！`));
+        // 2. Check 2 weekdays without Violin practice
+        const violinWeekdays = countWeekdaysBetween(state.defense.lastPractice.violin, today);
+        if (violinWeekdays >= 2 && !state.defense.invasions.some(i => i.category === 'violin')) {
+          state.defense.invasions.push(createInvasionRecord('violin', `小提琴已經連續週間 ${violinWeekdays} 天沒有練習了！敵人來搶攻小提琴星球！`));
           changed = true;
         }
 
@@ -2817,7 +2928,7 @@
           updateHUD(false);
           if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
           playTone('step');
-          showToast(`✅ 已記錄今日完成【${meta ? meta.label : category}】，7 天安全防護罩重新充能！`);
+          showToast(`✅ 已記錄今日完成【${meta ? meta.label : category}】，防護罩重新充能（週間 2 天安全）！`);
         }
       }
 
@@ -3015,6 +3126,8 @@
         state.defense.invasions.splice(idx, 1);
         state.defense.lastPractice[inv.category] = getTodayISO();
         state.defense.victoriesCount = (state.defense.victoriesCount || 0) + 1;
+        ensureProgressionShape(state);
+        state.progression.totalXp += 80;
 
         // Also light up the defended planet node to 100% as a reward for fighting back!
         const targetNode = state.nodes.find(n => n.id === inv.nodeId);
@@ -3022,7 +3135,7 @@
           targetNode.progress = 100;
         }
 
-        const winMsg = `⚡ 擊退 ${inv.enemyName}！成功守護【${inv.planetLabel}】（完成：${inv.challengeTitle}）`;
+        const winMsg = `⚡ 擊退 ${inv.enemyName}！成功守護【${inv.planetLabel}】並獲 +80 XP（完成：${inv.challengeTitle}）`;
         logDefenseEvent(winMsg);
         saveState(true);
         closeModal('defenseBattleModal');
@@ -3033,7 +3146,7 @@
           const p = getNodeDisplayPos(targetNode, nMap);
           spawnBurst(p.x, p.y, '#facc15', 38);
           spawnBurst(p.x, p.y, '#22c55e', 24);
-          spawnFloatingText(p.x, p.y - 24, '⚡ 擊退敵人！星球安全！', '#4ade80');
+          spawnFloatingText(p.x, p.y - 24, '⚡ 擊退敵人！+80 XP', '#4ade80');
         }
         updateHUD(true);
         updateHintBanner();
@@ -3041,7 +3154,7 @@
         if (state.viewMode === 'list') renderListView();
         if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
         playTone('victory');
-        showToast(`🎉 漂亮防守！${inv.enemyName} 被十萬伏特打飛，【${inv.planetLabel}】危機解除，不再扣聯盟幣！`);
+        showToast(`🎉 漂亮防守！${inv.enemyName} 被十萬伏特打飛，【${inv.planetLabel}】危機解除並獲得 +80 升級 XP！`);
       }
 
       function openDefenseRadarModal() {
@@ -3052,13 +3165,14 @@
 
       function renderDefenseRadarModal() {
         ensureDefenseShape(state);
+        ensureProgressionShape(state);
         const today = getTodayISO();
         const activeWrap = document.getElementById('defenseActiveListWrap');
         const invs = state.defense.invasions;
 
         if (invs.length === 0) {
           activeWrap.innerHTML = `<div style="padding:10px 12px; border-radius:12px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.38); font-size:13px; font-weight:800; color:#86efac;">
-            ✨ 宇宙雷達掃描完成：目前沒有敵人入侵！累計已擊退 ${state.defense.victoriesCount || 0} 次敵人攻擊！
+            ✨ 宇宙雷達掃描完成：目前沒有敵人入侵！累計擊退 ${state.defense.victoriesCount || 0} 次（目前 Lv.${state.progression.level}・🛡️護盾卡 ${state.progression.shieldCards || 0} 張）
           </div>`;
         } else {
           activeWrap.innerHTML = invs.map(inv => {
@@ -3079,13 +3193,13 @@
         statusGrid.innerHTML = ['piano', 'violin', 'homework'].map(cat => {
           const meta = DEFENSE_CATEGORIES[cat];
           const last = state.defense.lastPractice[cat] || today;
-          const daysAgo = diffDaysISO(last, today);
+          const wdAgo = countWeekdaysBetween(last, today);
           const activeInv = invs.find(i => i.category === cat);
           const statusText = activeInv
             ? `<span style="color:#f87171; font-weight:900;">🚨 被攻擊中（第 ${activeInv.attackDay || 1} 天）</span>`
             : (cat === 'homework'
               ? `<span style="color:#4ade80; font-weight:800;">✅ 上次確認繳交：${last}</span>`
-              : `<span style="color:${daysAgo >= 5 ? '#facc15' : '#4ade80'}; font-weight:800;">距上次練習 ${daysAgo} 天 / 7 天警戒（上次：${last}）</span>`);
+              : `<span style="color:${wdAgo >= 1 ? '#facc15' : '#4ade80'}; font-weight:800;">週間未練 ${wdAgo} / 2 天警戒（上次：${last}）</span>`);
 
           return `<div style="padding:10px 12px; border-radius:12px; background:var(--background, #071124); border:1px solid ${activeInv ? '#ef4444' : 'rgba(148,163,184,0.24)'}; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
             <div style="min-width:0; flex:1;">
@@ -3544,9 +3658,10 @@
           const meta = TYPE_META[node.type] || TYPE_META.electric;
           const isSelected = node.id === selectedNodeId;
           const isLinkSource = linkMode && node.id === linkSourceId;
-          const isTodaySpecial = Array.isArray(node.scheduleDays) && node.scheduleDays.includes(state.selectedDay);
+          const isWeekly = isWeeklyCourseNode(node);
+          const isTodaySpecial = isWeekly && node.scheduleDays.includes(state.selectedDay);
           const prog = node.kind === 'core'
-            ? stats.weightedPct
+            ? stats.coreLevelPct
             : (node.kind === 'hub' ? getHubProgress(node.id) : (node.progress || 0));
 
           if (prog >= 100 || isSelected || isLinkSource || isTodaySpecial) {
@@ -3591,19 +3706,22 @@
           if (prog > 0) {
             ctx.beginPath();
             ctx.arc(p.x, p.y, r + 4.5, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * prog) / 100);
-            ctx.strokeStyle = prog >= 100 ? '#22c55e' : meta.color;
+            ctx.strokeStyle = prog >= 100 ? '#22c55e' : (node.kind === 'core' ? '#facc15' : meta.color);
             ctx.lineWidth = 4.5;
             ctx.lineCap = 'round';
             ctx.stroke();
           }
 
           if (node.kind === 'core') {
-            drawPokeballIcon(p.x, p.y - 6, 19, stats.weightedPct >= 95);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '800 13px -apple-system, sans-serif';
+            drawPokeballIcon(p.x, p.y - 11, 17, stats.coreLevelPct >= 95);
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '900 12px -apple-system, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(`${stats.weightedPct}%`, p.x, p.y + 27);
+            ctx.fillText(`Lv.${stats.level}`, p.x, p.y + 15);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 11.5px -apple-system, sans-serif';
+            ctx.fillText(`${stats.coreLevelPct}%`, p.x, p.y + 30);
           } else if (node.kind === 'hub') {
             ctx.font = '21px -apple-system, sans-serif';
             ctx.textAlign = 'center';
@@ -3628,16 +3746,20 @@
           ctx.restore();
 
           const labelFont = node.kind === 'core' ? 14 : (node.kind === 'hub' ? 13 : 12.5);
-          const prefix = node.kind === 'task' && prog >= 100 ? '✓ ' : (isTodaySpecial ? '★今日 ' : '');
+          const prefix = node.kind === 'task' && prog >= 100
+            ? (isWeekly ? '✓週課 ' : '✓ ')
+            : (isTodaySpecial ? '★今日週課 ' : (isWeekly ? '🗓️週課 ' : ''));
           const suffix = node.kind === 'task' && Number(node.weight) >= 2 ? ` (+${node.xp})` : '';
-          const labelText = `${prefix}${node.title}${suffix}`;
+          const labelText = node.kind === 'core'
+            ? `⚡ Lv.${stats.level} ${stats.rankTitle} (${stats.xpInLevel}/${XP_PER_LEVEL} XP)`
+            : `${prefix}${node.title}${suffix}`;
           const labelFg = isLight ? '#0f172a' : '#f8fafc';
           const labelBg = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(7,17,36,0.88)';
 
           if (isNeural && node.kind === 'task') {
-            drawWrappedLabel(labelText, p.x - r - 12, p.y, 215, labelFont, labelFg, labelBg, 'right');
+            drawWrappedLabel(labelText, p.x - r - 12, p.y, 225, labelFont, labelFg, labelBg, 'right');
           } else {
-            drawWrappedLabel(labelText, p.x, p.y + r + 18, 210, labelFont, labelFg, labelBg, 'center');
+            drawWrappedLabel(labelText, p.x, p.y + r + 18, 225, labelFont, labelFg, labelBg, 'center');
           }
         });
 
@@ -4535,35 +4657,40 @@
         updateHintBanner();
       }
 
-      // Settlement Logic
+      // Settlement Logic (Daily tasks reset for tomorrow; Weekly courses persist all week; XP accumulates permanently!)
       function settleToday() {
         if (!requireEdit()) return;
+        ensureProgressionShape(state);
         const stats = getOverallStats();
         const dayKey = state.selectedDay;
         const already = state.settledDays[dayKey] || 0;
         const delta = stats.earnedScore - already;
 
         if (delta <= 0 && already > 0) {
-          showToast('今天的得分已經存入聯盟幣囉！準備好明天再出發！');
+          showToast('今天的得分已經存入聯盟幣與經驗值囉！準備好明天再出發！');
         } else {
-          const gained = Math.max(0, delta);
-          state.walletPoints += gained;
+          const gainedXp = Math.max(0, delta);
+          const bonusPct = getLevelCoinBonusPct(state.progression.level);
+          const gainedCoins = Math.round(gainedXp * (1 + bonusPct / 100));
+          state.walletPoints += gainedCoins;
+          state.progression.totalXp += gainedXp;
           state.settledDays[dayKey] = stats.earnedScore;
           if (stats.weightedPct >= 75) state.streakDays = (state.streakDays || 1) + 1;
           playTone('evolve');
-          showToast(`🪙 結算完成！+${gained} 聯盟幣入帳（目前 ${state.walletPoints} 幣）`);
+          showToast(`🪙 結算完成！+${gainedCoins} 聯盟幣${bonusPct > 0 ? ` (含 Lv.${state.progression.level} +${bonusPct}% 加成)` : ''} ＋ +${gainedXp} 升級 XP！`);
         }
 
-        // Advance to next weekday and reset daily progress for tomorrow
+        // Advance to next weekday: ONLY reset daily tasks (weekly courses stay lit all week!)
         const nextMap = { '1': '2', '2': '3', '3': '4', '4': '5', '5': '6', '6': '0', '0': '1' };
         state.selectedDay = nextMap[dayKey] || '1';
-        state.nodes.forEach(n => { if (n.kind === 'task') n.progress = 0; });
+        state.nodes.forEach(n => {
+          if (n.kind === 'task' && !isWeeklyCourseNode(n)) n.progress = 0;
+        });
         (state.milestones.dailyChores || []).forEach(c => { c.done = false; });
         (state.milestones.dailyNutrition || []).forEach(n => { n.done = false; });
         syncContactBookToSchoolNodes();
-        lastEvoStage = 0;
         saveState();
-        updateHUD(false);
+        updateHUD(true);
         updateHintBanner();
         if (state.viewMode === 'planner') renderPlannerView();
         if (state.viewMode === 'rewards') renderRewardsView();
@@ -5450,14 +5577,19 @@
       document.getElementById('btnSettleDay').addEventListener('click', settleToday);
 
       document.getElementById('btnResetWeek').addEventListener('click', () => {
+        if (!requireEdit()) return;
         state.weeklyScores = { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 };
         state.settledDays = {};
         state.milestones.trackRunsThisWeek = 0;
+        state.nodes.forEach(n => {
+          if (n.kind === 'task' && isWeeklyCourseNode(n)) n.progress = 0;
+        });
         saveState();
         updateHUD(false);
         if (state.viewMode === 'rewards') renderRewardsView();
+        if (state.viewMode === 'list') renderListView();
         closeModal('settingsModal');
-        showToast('🗓️ 全新一週戰績表已啟動！（聯盟幣餘額完整保留）');
+        showToast('🗓️ 全新一週戰績表與每週課程已重置！（Lv 等級、經驗值與聯盟幣完整保留）');
       });
 
       document.getElementById('btnExportJson').addEventListener('click', async () => {
