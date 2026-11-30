@@ -911,6 +911,7 @@
       </nav>
 
       <div class="hud-actions">
+        <button id="btnLuckyWheel" class="icon-btn" title="升級幸運轉盤：每次升級獲得 1 次抽獎機會！" style="border-color:rgba(250,204,21,0.5); background:rgba(250,204,21,0.14); color:#fde047;">🎡 轉盤</button>
         <button id="btnDefenseRadar" class="icon-btn defense-safe" title="星球防衛雷達：監控鋼琴／小提琴 7 天未練＆作業缺交敵人入侵！">🛡️ 星球安全</button>
         <button id="btnSyncStatus" class="icon-btn" title="點擊立即從雲端重新同步最新進度">☁️ 連線中...</button>
         <button id="btnAuth" class="icon-btn" title="切換家族授權登入或唯讀檢視模式">👁️ 僅檢視・登入</button>
@@ -1299,6 +1300,14 @@
         <span id="defenseConfirmLabel">✅ 我已完成這次防衛挑戰（請爸媽確認後勾選）</span>
       </label>
 
+      <!-- Shield Card Instant Repel Offer (shown if trainer has Shield Cards) -->
+      <div id="defenseShieldOffer" style="display:none; padding:10px 12px; border-radius:12px; background:rgba(56,189,248,0.14); border:1.5px solid rgba(56,189,248,0.55); align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div style="font-size:12.5px; font-weight:800; color:#bae6fd;">
+          🛡️ 持有 <strong id="defenseShieldCount" style="color:#facc15;">0</strong> 張「免扣幣護盾卡」（返還今日扣幣並直接擊退敵人！）
+        </div>
+        <button id="btnUseShieldCard" type="button" class="primary-btn" style="min-height:34px; padding:4px 12px; font-size:12.5px; background:#38bdf8; color:#082f49;">🛡️ 消耗 1 張護盾擊退</button>
+      </div>
+
       <div style="display:flex; gap:8px;">
         <button id="btnDefeatEnemy" type="button" class="primary-btn" style="flex:1.5; background:#22c55e; color:#052e16; font-size:15px;">⚡ 發射十萬伏特・消滅敵人！</button>
         <button type="button" class="secondary-btn" data-close="defenseBattleModal" style="flex:0.6;">稍後迎戰</button>
@@ -1331,6 +1340,30 @@
       <div>
         <span class="field-label">📜 最近防衛戰＆扣幣警報紀錄</span>
         <div id="defenseLogList" style="display:flex; flex-direction:column; gap:6px; max-height:145px; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level-Up Lucky Wheel Modal (Gacha!) -->
+  <div id="luckyWheelModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:480px; border-color:rgba(250,204,21,0.65); text-align:center;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <h2 style="margin:0; font-size:18px; font-weight:900; color:#fde047;">🎡 升級幸運大轉盤（Gacha 驚喜獎！）</h2>
+        <button class="secondary-btn" data-close="luckyWheelModal" style="min-height:32px; padding:4px 10px;">✕</button>
+      </div>
+      <div id="wheelSpinsStatus" style="font-size:13.5px; font-weight:800; color:#e2e8f0;">目前可用抽獎次數：<strong style="color:#facc15; font-size:16px;">0</strong> 次</div>
+      <div style="position:relative; display:flex; align-items:center; justify-content:center; margin:4px auto;">
+        <div style="position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent; border-top:24px solid #facc15; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.6)); z-index:4;"></div>
+        <canvas id="wheelCanvas" width="300" height="300" style="width:280px; height:280px; border-radius:50%; box-shadow:0 0 28px rgba(250,204,21,0.28);"></canvas>
+      </div>
+      <div id="wheelResultBanner" style="display:none; padding:10px 12px; border-radius:12px; background:rgba(34,197,94,0.18); border:1.5px solid #22c55e; font-size:14px; font-weight:900; color:#86efac;"></div>
+      <div style="display:flex; gap:8px;">
+        <button id="btnSpinWheel" type="button" class="primary-btn" style="flex:1.4; font-size:15px;">🎡 開始轉動抽大獎！</button>
+        <button id="btnParentGiftSpin" type="button" class="secondary-btn" style="flex:0.8; font-size:12px;" title="家長特別獎勵：加贈 1 次幸運轉盤機會！">🎁 家長加贈+1次</button>
+      </div>
+      <div style="text-align:left;">
+        <span class="field-label">🏆 最近轉盤中獎紀錄（實體券憑此紀錄向爸媽兌換！）</span>
+        <div id="wheelHistoryList" style="display:flex; flex-direction:column; gap:5px; max-height:110px; overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -2014,11 +2047,12 @@
             ]
           },
           rewards: [
-            { id: 'rw-1', icon: '🎮', title: 'Switch 自由對戰 30 分鐘', cost: 180, note: '需當日學業三部曲達成解鎖！' },
-            { id: 'rw-2', icon: '🃏', title: '寶可夢卡牌補充包 1 包', cost: 450, note: '週末憑聯盟幣向爸媽兌換' },
-            { id: 'rw-3', icon: '🕹️', title: '假日打寶可夢機台 3 局', cost: 600, note: 'Mezastar / Ga-Olé 週末出擊！' },
-            { id: 'rw-4', icon: '🧊', title: '新積木 / 競速魔方升級基金 $150', cost: 800, note: '累積換自己喜歡的裝備' },
-            { id: 'rw-5', icon: '👑', title: '期末考前三名・傳說級大禮盒', cost: 1500, note: '1/8–1/9 期末考達成前三名額外解鎖！' }
+            { id: 'rw-1', icon: '🎮', title: 'Switch 自由對戰 30 分鐘', cost: 180, minLevel: 1, note: '需當日學業三部曲達成解鎖！' },
+            { id: 'rw-2', icon: '🃏', title: '寶可夢卡牌補充包 1 包', cost: 450, minLevel: 1, note: '週末憑聯盟幣向爸媽兌換' },
+            { id: 'rw-3', icon: '🕹️', title: '假日打寶可夢機台 3 局', cost: 600, minLevel: 2, note: 'Lv.2 道館挑戰者解鎖！Mezastar / Ga-Olé 週末出擊！' },
+            { id: 'rw-4', icon: '🧊', title: '新積木 / 競速魔方升級基金 $150', cost: 800, minLevel: 3, note: 'Lv.3 精英訓練家解鎖！累積換自己喜歡的裝備' },
+            { id: 'rw-5', icon: '👑', title: '期末考前三名・傳說級大禮盒', cost: 1500, minLevel: 4, note: 'Lv.4 四天王解鎖！1/8–1/9 期末考達成前三名額外解鎖！' },
+            { id: 'rw-6', icon: '🍽️', title: '週末自選最愛晚餐餐廳／Switch 新遊戲基金', cost: 1200, minLevel: 5, note: 'Lv.5 地區聯盟冠軍專屬限定大獎！' }
           ],
           redemptionLog: [],
           defense: createDefaultDefense(),
@@ -2037,11 +2071,35 @@
         '🌌 宇宙傳說大師'
       ];
 
+      // 3. Unlockable Cosmos Canvas Themes by Level
+      const COSMOS_SKINS = {
+        cosmos:   { id: 'cosmos',   label: '🌙 深空星際',       minLevel: 1, isLight: false, bg: ['#102145', '#081228', '#040915'], starRgb: '226, 232, 240', orbit: 'rgba(148, 163, 184, 0.14)' },
+        daylight: { id: 'daylight', label: '☀️ 白晝實驗室',     minLevel: 1, isLight: true,  bg: ['#f8fafc', '#eef2f7', '#e2e8f0'], starRgb: '148, 163, 184', orbit: 'rgba(100, 116, 139, 0.22)' },
+        electric: { id: 'electric', label: '⚡ 皮卡丘雷電場',   minLevel: 2, isLight: false, bg: ['#3b2f0b', '#1a1506', '#090702'], starRgb: '254, 240, 138', orbit: 'rgba(250, 204, 21, 0.22)' },
+        aurora:   { id: 'aurora',   label: '🌈 極光翡翠星雲',   minLevel: 3, isLight: false, bg: ['#0e3b43', '#161b47', '#070a1c'], starRgb: '110, 231, 183', orbit: 'rgba(52, 211, 153, 0.22)' },
+        champion: { id: 'champion', label: '👑 黃金傳說殿堂',   minLevel: 5, isLight: false, bg: ['#4a1d1f', '#241409', '#0b0603'], starRgb: '253, 224, 71',  orbit: 'rgba(251, 191, 36, 0.28)' }
+      };
+
+      // 5. Level-Up Lucky Wheel (Gacha) Prizes
+      const WHEEL_PRIZES = [
+        { id: 'wp-coins',  label: '+150 聯盟幣',   short: '🪙 +150幣',    color: '#eab308', type: 'coins',  amount: 150 },
+        { id: 'wp-switch', label: '多玩 Switch 15 分鐘券', short: '🎮 Switch+15分', color: '#3b82f6', type: 'voucher' },
+        { id: 'wp-shield', label: '免扣幣護盾卡 ×1', short: '🛡️ 護盾卡×1', color: '#06b6d4', type: 'shield', amount: 1 },
+        { id: 'wp-snack',  label: '爸媽請吃最愛小點心', short: '🍰 最愛點心', color: '#ec4899', type: 'voucher' },
+        { id: 'wp-double', label: '雙倍加倍卡 ×1', short: '⚡ 雙倍卡×1',  color: '#a855f7', type: 'double', amount: 1 },
+        { id: 'wp-chore',  label: '神秘免做家事券 1 次', short: '🎁 免家事券', color: '#22c55e', type: 'voucher' }
+      ];
+
       function createDefaultProgression() {
         return {
           totalXp: 0,
           level: 1,
-          shieldCards: 0
+          shieldCards: 1,
+          doubleCards: 1,
+          doubleActiveDay: '',
+          pendingSpins: 1,
+          wheelLog: [],
+          starterPackGranted: true
         };
       }
 
@@ -2051,9 +2109,21 @@
           targetState.progression = def;
           return;
         }
-        if (typeof targetState.progression.totalXp !== 'number' || isNaN(targetState.progression.totalXp)) targetState.progression.totalXp = 0;
-        if (typeof targetState.progression.level !== 'number' || targetState.progression.level < 1) targetState.progression.level = Math.floor(targetState.progression.totalXp / XP_PER_LEVEL) + 1;
-        if (typeof targetState.progression.shieldCards !== 'number' || targetState.progression.shieldCards < 0) targetState.progression.shieldCards = 0;
+        const p = targetState.progression;
+        if (typeof p.totalXp !== 'number' || isNaN(p.totalXp)) p.totalXp = 0;
+        if (typeof p.level !== 'number' || p.level < 1) p.level = Math.floor(p.totalXp / XP_PER_LEVEL) + 1;
+        if (typeof p.shieldCards !== 'number' || p.shieldCards < 0) p.shieldCards = 0;
+        if (typeof p.doubleCards !== 'number' || p.doubleCards < 0) p.doubleCards = 0;
+        if (typeof p.doubleActiveDay !== 'string') p.doubleActiveDay = '';
+        if (typeof p.pendingSpins !== 'number' || p.pendingSpins < 0) p.pendingSpins = 0;
+        if (!Array.isArray(p.wheelLog)) p.wheelLog = [];
+        // Grant one-time RPG Starter Pack (1 Shield + 1 Double + 1 Wheel Spin) for existing saves upgrading!
+        if (!p.starterPackGranted) {
+          p.shieldCards = Math.max(1, p.shieldCards);
+          p.doubleCards = Math.max(1, p.doubleCards);
+          p.pendingSpins = Math.max(1, p.pendingSpins);
+          p.starterPackGranted = true;
+        }
       }
 
       function isWeeklyCourseNode(node) {
@@ -2129,6 +2199,17 @@
           if (!Array.isArray(targetState.milestones.dailyNutrition)) {
             targetState.milestones.dailyNutrition = baseState.milestones.dailyNutrition;
           }
+        }
+        // Migrate Level-Gated rewards cleanly
+        if (Array.isArray(targetState.rewards) && Array.isArray(baseState.rewards)) {
+          baseState.rewards.forEach(defR => {
+            const existing = targetState.rewards.find(r => r.id === defR.id);
+            if (existing) {
+              if (typeof existing.minLevel !== 'number') existing.minLevel = defR.minLevel || 1;
+            } else {
+              targetState.rewards.push(Object.assign({}, defR));
+            }
+          });
         }
         ensureDefenseShape(targetState);
         ensureProgressionShape(targetState);
@@ -2270,7 +2351,7 @@
       }
 
       const SHARED_STATE_KEYS = [
-        'trainerName', 'partnerId', 'streakDays', 'walletPoints',
+        'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
       ];
@@ -2324,6 +2405,8 @@
           if (state.viewMode === 'rewards') renderRewardsView();
           if (state.viewMode === 'list') renderListView();
           if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+          if (document.getElementById('defenseBattleModal')?.classList.contains('open')) renderDefenseBattleModal();
+          if (document.getElementById('luckyWheelModal')?.classList.contains('open')) renderLuckyWheelModal();
 
           if (showNotice && remoteData._lastWriter !== deviceClientId) {
             const prof = getEditorProfile(updatedBy);
@@ -2652,26 +2735,35 @@
 
         // Check permanent Level-Up (100% Core XP -> Lv.1 -> Lv.2 -> ...)!
         if (checkEvolution && stats.level > state.progression.level && (!sbClient || canEdit())) {
-          const gainedLevels = stats.level - state.progression.level;
+          const prevLv = state.progression.level;
+          const gainedLevels = stats.level - prevLv;
           state.progression.level = stats.level;
           const chestCoins = gainedLevels * 100;
           state.walletPoints += chestCoins;
           state.progression.shieldCards = (state.progression.shieldCards || 0) + gainedLevels;
+          state.progression.pendingSpins = (state.progression.pendingSpins || 0) + gainedLevels;
+          let doubleGained = 0;
+          for (let lv = prevLv + 1; lv <= stats.level; lv++) {
+            if (lv % 2 === 0) doubleGained++;
+          }
+          if (doubleGained > 0) state.progression.doubleCards = (state.progression.doubleCards || 0) + doubleGained;
           saveState(true);
           playTone('evolve');
           spawnBurst(0, 0, '#facc15', 44);
           spawnFloatingText(0, -30, `🎉 晉級 Lv.${stats.level}！+${chestCoins} 幣`, '#facc15');
-          showToast(`🎉 恭喜晉級 Lv.${stats.level}【${stats.rankTitle}】！獲得升級寶箱 +${chestCoins} 聯盟幣＋🛡️護盾卡＋結算加成 +${stats.coinBonusPct}%！`);
+          showToast(`🎉 恭喜晉級 Lv.${stats.level}【${stats.rankTitle}】！獲得 +${chestCoins} 聯盟幣＋🛡️護盾＋🎡幸運轉盤抽獎${doubleGained > 0 ? '＋⚡雙倍卡' : ''}！`);
+          setTimeout(() => { openLuckyWheelModal(); }, 650);
         }
 
+        const isDoubleToday = state.progression.doubleActiveDay === getTodayISO();
         document.getElementById('trainerTitle').textContent = state.trainerName || '梓宸訓練家';
-        document.getElementById('streakBadge').textContent = `Lv.${stats.level}・🔥${state.streakDays || 1}天`;
+        document.getElementById('streakBadge').textContent = `Lv.${stats.level}・🔥${state.streakDays || 1}天${isDoubleToday ? '・⚡×2' : ''}`;
         document.getElementById('partnerStageText').textContent = `${stats.rankTitle}｜${partner.stages[stats.stageIdx]}`;
         document.getElementById('partnerAvatar').innerHTML = getPartnerSVG(state.partnerId, stats.stageIdx, 32);
         document.getElementById('partnerAvatar').style.borderColor = partner.color;
 
         document.getElementById('todayScoreText').textContent = `Lv.${stats.level} 核心 ${stats.coreLevelPct}% (${stats.xpInLevel}/${XP_PER_LEVEL} XP)`;
-        document.getElementById('walletPointsText').textContent = `🪙 ${state.walletPoints} 聯盟幣${stats.coinBonusPct > 0 ? ` (+${stats.coinBonusPct}%)` : ''}`;
+        document.getElementById('walletPointsText').textContent = `🪙 ${state.walletPoints} 聯盟幣${stats.coinBonusPct > 0 ? ` (+${stats.coinBonusPct}%)` : ''}${isDoubleToday ? ' ⚡×2' : ''}`;
         document.getElementById('evoBarFill').style.width = `${stats.coreLevelPct}%`;
 
         const gate = document.getElementById('switchGatePill');
@@ -2683,8 +2775,17 @@
           gate.textContent = `🔒 學業主線 ${stats.schoolAvg}% (滿80%解鎖Switch)`;
         }
 
+        const activeSkin = COSMOS_SKINS[state.spaceTheme] || COSMOS_SKINS.cosmos;
         document.getElementById('btnSound').textContent = state.soundEnabled ? '🔊' : '🔇';
-        document.getElementById('btnBackdrop').textContent = state.spaceTheme === 'cosmos' ? '🌙 深空' : '☀️ 白晝';
+        document.getElementById('btnBackdrop').textContent = activeSkin.label;
+
+        const wheelBtn = document.getElementById('btnLuckyWheel');
+        if (wheelBtn) {
+          const spins = state.progression.pendingSpins || 0;
+          wheelBtn.textContent = spins > 0 ? `🎡 轉盤 (${spins})` : '🎡 轉盤';
+          wheelBtn.style.borderColor = spins > 0 ? '#facc15' : 'rgba(250,204,21,0.4)';
+          wheelBtn.style.background = spins > 0 ? 'rgba(250,204,21,0.28)' : 'rgba(250,204,21,0.12)';
+        }
 
         // Highlight active day pill
         document.querySelectorAll('.day-pill').forEach(btn => {
@@ -2706,6 +2807,262 @@
         lastEvoStage = stats.stageIdx;
         updateAuthUI();
         updateDefenseHUD();
+      }
+
+      // === RPG Active Items, Unlockable Cosmos Skins & Lucky Wheel (Gacha) ===
+      let wheelRotation = 0;
+      let isWheelSpinning = false;
+
+      function useShieldCardOnActiveEnemy() {
+        if (!requireEdit()) return;
+        ensureDefenseShape(state);
+        ensureProgressionShape(state);
+        if ((state.progression.shieldCards || 0) <= 0) {
+          showToast('目前沒有護盾卡喔！升級或轉動幸運轉盤即可獲得！');
+          return;
+        }
+        const idx = state.defense.invasions.findIndex(i => i.id === activeBattleInvasionId);
+        if (idx === -1) { closeModal('defenseBattleModal'); return; }
+        const inv = state.defense.invasions[idx];
+        const today = getTodayISO();
+        const dNum = Math.max(1, diffDaysISO(inv.startedDate, today) + 1);
+        const refundCoins = getInvasionDailyPenalty(dNum);
+
+        stopDefenseTimer();
+        state.progression.shieldCards -= 1;
+        state.walletPoints += refundCoins;
+        state.defense.invasions.splice(idx, 1);
+        state.defense.lastPractice[inv.category] = today;
+        state.defense.victoriesCount = (state.defense.victoriesCount || 0) + 1;
+
+        logDefenseEvent(`🛡️ 發動「免扣幣護盾卡」！直接擊退 ${inv.enemyName} 並返還今日扣款 +${refundCoins} 聯盟幣！`);
+        saveState(true);
+        closeModal('defenseBattleModal');
+        activeBattleInvasionId = null;
+
+        const targetNode = state.nodes.find(n => n.id === inv.nodeId);
+        if (targetNode) {
+          const nMap = state.viewMode === 'neural' ? getNeuralPositions() : null;
+          const p = getNodeDisplayPos(targetNode, nMap);
+          spawnBurst(p.x, p.y, '#38bdf8', 36);
+          spawnFloatingText(p.x, p.y - 24, `🛡️ 護盾反擊！+${refundCoins} 幣`, '#7dd3fc');
+        }
+        updateHUD(false);
+        updateHintBanner();
+        if (selectedNodeId) renderInspector();
+        if (state.viewMode === 'rewards') renderRewardsView();
+        if (document.getElementById('defenseRadarModal')?.classList.contains('open')) renderDefenseRadarModal();
+        playTone('victory');
+        showToast(`🛡️ 護盾發動成功！${inv.enemyName} 被彈飛，今日扣款 +${refundCoins} 聯盟幣全額返還！`);
+      }
+
+      function activateDoubleCardToday() {
+        if (!requireEdit()) return;
+        ensureProgressionShape(state);
+        const today = getTodayISO();
+        if (state.progression.doubleActiveDay === today) {
+          showToast('⚡ 今日已經啟用「雙倍加倍卡 (×2)」囉！結算時聯盟幣與經驗值自動 ×2！');
+          return;
+        }
+        if ((state.progression.doubleCards || 0) <= 0) {
+          showToast('目前沒有雙倍加倍卡喔！每升 2 級或轉幸運轉盤就能拿到！');
+          return;
+        }
+        state.progression.doubleCards -= 1;
+        state.progression.doubleActiveDay = today;
+        saveState(true);
+        updateHUD(false);
+        if (state.viewMode === 'rewards') renderRewardsView();
+        playTone('evolve');
+        showToast('⚡ 雙倍加倍卡啟動！今天點「結算今日得分」時，聯盟幣與升級 XP 全部 ×2！');
+      }
+
+      function selectCosmosSkin(skinId) {
+        if (!requireEdit()) return;
+        const skin = COSMOS_SKINS[skinId];
+        if (!skin) return;
+        const stats = getOverallStats();
+        if (stats.level < skin.minLevel) {
+          showToast(`🔒「${skin.label}」需要升級到 Lv.${skin.minLevel} 才能解鎖喔！（目前 Lv.${stats.level}）`);
+          playTone('click');
+          return;
+        }
+        state.spaceTheme = skin.id;
+        saveState(true);
+        updateHUD(false);
+        if (state.viewMode === 'rewards') renderRewardsView();
+        playTone('capture');
+        showToast(`🎨 星圖外觀已切換為【${skin.label}】！`);
+      }
+
+      function drawLuckyWheel(rotRad = wheelRotation) {
+        const wc = document.getElementById('wheelCanvas');
+        if (!wc) return;
+        const wctx = wc.getContext('2d');
+        const cx = wc.width / 2;
+        const cy = wc.height / 2;
+        const radius = cx - 8;
+        const n = WHEEL_PRIZES.length;
+        const slice = (Math.PI * 2) / n;
+
+        wctx.clearRect(0, 0, wc.width, wc.height);
+        wctx.save();
+        wctx.translate(cx, cy);
+        wctx.rotate(rotRad);
+
+        WHEEL_PRIZES.forEach((pr, i) => {
+          const startA = -Math.PI / 2 + i * slice;
+          const endA = startA + slice;
+          wctx.beginPath();
+          wctx.moveTo(0, 0);
+          wctx.arc(0, 0, radius, startA, endA);
+          wctx.closePath();
+          wctx.fillStyle = pr.color;
+          wctx.fill();
+          wctx.lineWidth = 2.5;
+          wctx.strokeStyle = '#0f172a';
+          wctx.stroke();
+
+          wctx.save();
+          wctx.rotate(startA + slice / 2);
+          wctx.textAlign = 'right';
+          wctx.textBaseline = 'middle';
+          wctx.fillStyle = '#0f172a';
+          wctx.font = '900 13.5px -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif';
+          wctx.fillText(pr.short, radius - 14, 0);
+          wctx.restore();
+        });
+
+        // Center hub circle
+        wctx.beginPath();
+        wctx.arc(0, 0, 26, 0, Math.PI * 2);
+        wctx.fillStyle = '#0f172a';
+        wctx.fill();
+        wctx.lineWidth = 4;
+        wctx.strokeStyle = '#facc15';
+        wctx.stroke();
+        wctx.fillStyle = '#facc15';
+        wctx.font = '900 13px -apple-system, sans-serif';
+        wctx.textAlign = 'center';
+        wctx.textBaseline = 'middle';
+        wctx.fillText('GO!', 0, 1);
+        wctx.restore();
+      }
+
+      function renderLuckyWheelModal() {
+        ensureProgressionShape(state);
+        const spins = state.progression.pendingSpins || 0;
+        const statusEl = document.getElementById('wheelSpinsStatus');
+        if (statusEl) {
+          statusEl.innerHTML = `目前可用抽獎次數：<strong style="color:#facc15; font-size:17px;">${spins}</strong> 次<br /><span style="font-size:11.5px; color:#94a3b8;">每次升級 Lv.N → Lv.N+1 自動送 1 次抽獎機會！</span>`;
+        }
+        const spinBtn = document.getElementById('btnSpinWheel');
+        if (spinBtn) {
+          spinBtn.disabled = isWheelSpinning || spins <= 0;
+          spinBtn.textContent = isWheelSpinning ? '🎡 轉盤高速旋轉中...' : (spins > 0 ? '🎡 開始轉動抽大獎！' : '🔒 升級後獲得抽獎次數');
+        }
+        const histEl = document.getElementById('wheelHistoryList');
+        const logs = state.progression.wheelLog || [];
+        if (histEl) {
+          histEl.innerHTML = logs.length === 0
+            ? `<div style="font-size:12px; color:#94a3b8;">還沒有抽獎紀錄，快轉動你的第一發幸運轉盤吧！</div>`
+            : logs.slice(0, 10).map(l => `<div style="padding:6px 10px; border-radius:8px; background:var(--background, #071124); border:1px solid rgba(250,204,21,0.22); font-size:12px; color:#f8fafc; display:flex; justify-content:space-between;">
+                <span>🎉 <strong>${l.prize}</strong></span>
+                <span style="color:#94a3b8;">${l.time}</span>
+              </div>`).join('');
+        }
+        drawLuckyWheel(wheelRotation);
+      }
+
+      function openLuckyWheelModal() {
+        ensureProgressionShape(state);
+        const resBanner = document.getElementById('wheelResultBanner');
+        if (resBanner) resBanner.style.display = 'none';
+        renderLuckyWheelModal();
+        openModal('luckyWheelModal');
+      }
+
+      function spinLuckyWheel() {
+        if (!requireEdit()) return;
+        ensureProgressionShape(state);
+        if (isWheelSpinning) return;
+        if ((state.progression.pendingSpins || 0) <= 0) {
+          showToast('目前沒有抽獎次數囉！繼續累積 XP 升級就能抽大獎！');
+          return;
+        }
+        isWheelSpinning = true;
+        state.progression.pendingSpins -= 1;
+        const resBanner = document.getElementById('wheelResultBanner');
+        if (resBanner) resBanner.style.display = 'none';
+        renderLuckyWheelModal();
+
+        const n = WHEEL_PRIZES.length;
+        const slice = (Math.PI * 2) / n;
+        const winIdx = Math.floor(Math.random() * n);
+        // Align winning slice center under top pointer (-PI/2)
+        const targetOffset = (Math.PI * 2) - (winIdx * slice + slice / 2);
+        const currentMod = ((wheelRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const extraSpins = (5 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+        const deltaAngle = extraSpins + ((targetOffset - currentMod + Math.PI * 2) % (Math.PI * 2));
+        const startRot = wheelRotation;
+        const startTime = performance.now();
+        const duration = 3800;
+        let lastTickStep = -1;
+
+        function animateWheel(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          wheelRotation = startRot + deltaAngle * eased;
+          drawLuckyWheel(wheelRotation);
+
+          const step = Math.floor(wheelRotation / slice);
+          if (step !== lastTickStep) {
+            lastTickStep = step;
+            playTone('click');
+          }
+
+          if (t < 1) {
+            requestAnimationFrame(animateWheel);
+          } else {
+            isWheelSpinning = false;
+            const prize = WHEEL_PRIZES[winIdx];
+            const nowStr = new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' });
+            if (prize.type === 'coins') {
+              state.walletPoints += prize.amount;
+            } else if (prize.type === 'shield') {
+              state.progression.shieldCards = (state.progression.shieldCards || 0) + prize.amount;
+            } else if (prize.type === 'double') {
+              state.progression.doubleCards = (state.progression.doubleCards || 0) + prize.amount;
+            } else {
+              state.redemptionLog.unshift({ title: `🎡轉盤獎：${prize.label}`, cost: 0, time: nowStr });
+            }
+            state.progression.wheelLog.unshift({ prize: prize.label, time: nowStr });
+            if (state.progression.wheelLog.length > 15) state.progression.wheelLog.length = 15;
+            saveState(true);
+            updateHUD(false);
+            if (state.viewMode === 'rewards') renderRewardsView();
+            renderLuckyWheelModal();
+            if (resBanner) {
+              resBanner.style.display = 'block';
+              resBanner.textContent = `🎉 恭喜抽中：【${prize.label}】！${prize.type === 'voucher' ? '已記入兌換紀錄，快拿給爸媽領獎！' : '已自動發放至你的裝備背包！'}`;
+            }
+            playTone('victory');
+            showToast(`🎡 幸運轉盤大獎：【${prize.label}】！`);
+          }
+        }
+        requestAnimationFrame(animateWheel);
+      }
+
+      function grantParentBonusSpin() {
+        if (!requireEdit()) return;
+        ensureProgressionShape(state);
+        state.progression.pendingSpins = (state.progression.pendingSpins || 0) + 1;
+        saveState(true);
+        updateHUD(false);
+        renderLuckyWheelModal();
+        if (state.viewMode === 'rewards') renderRewardsView();
+        playTone('capture');
+        showToast('🎁 家長特別獎勵！已加贈 +1 次升級幸運轉盤抽獎機會！');
       }
 
       function updateAuthUI() {
@@ -3023,6 +3380,15 @@
           🪙 <strong>入侵第 ${dayNum} 天</strong>｜今日已扣 <strong>-${todayPen} 聯盟幣</strong>（累計已損失 ${inv.totalDeducted || todayPen} 幣）<br />
           ⏰ 若今天不擊退敵人，<strong>明天（第 ${dayNum + 1} 天）將再扣 -${nextPen} 聯盟幣</strong>！（遞增規則：1 → 5 → 10 → 15 → 20…）
         `;
+
+        ensureProgressionShape(state);
+        const shieldOffer = document.getElementById('defenseShieldOffer');
+        const shieldCountEl = document.getElementById('defenseShieldCount');
+        const shieldCards = state.progression.shieldCards || 0;
+        if (shieldOffer) {
+          shieldOffer.style.display = shieldCards > 0 ? 'flex' : 'none';
+          if (shieldCountEl) shieldCountEl.textContent = String(shieldCards);
+        }
 
         document.getElementById('defenseChallengeTitle').textContent = inv.challengeTitle;
         document.getElementById('defenseChallengeDesc').textContent = inv.challengeDesc;
@@ -3556,24 +3922,24 @@
         }
 
         animTime += 0.016;
-        const isLight = state.spaceTheme === 'daylight';
+        const skin = COSMOS_SKINS[state.spaceTheme] || COSMOS_SKINS.cosmos;
+        const isLight = Boolean(skin.isLight);
 
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (isLight) {
-          const grad = ctx.createRadialGradient(canvasWidth * 0.5, canvasHeight * 0.4, 40, canvasWidth * 0.5, canvasHeight * 0.5, Math.max(canvasWidth, canvasHeight));
-          grad.addColorStop(0, '#f8fafc');
-          grad.addColorStop(1, '#e2e8f0');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-        } else {
-          const grad = ctx.createRadialGradient(canvasWidth * 0.5, canvasHeight * 0.45, 50, canvasWidth * 0.5, canvasHeight * 0.5, Math.max(canvasWidth, canvasHeight) * 0.85);
-          grad.addColorStop(0, '#102145');
-          grad.addColorStop(0.55, '#081228');
-          grad.addColorStop(1, '#040915');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-        }
+        const grad = ctx.createRadialGradient(
+          canvasWidth * 0.5,
+          canvasHeight * (isLight ? 0.4 : 0.45),
+          isLight ? 40 : 50,
+          canvasWidth * 0.5,
+          canvasHeight * 0.5,
+          Math.max(canvasWidth, canvasHeight) * (isLight ? 1 : 0.85)
+        );
+        grad.addColorStop(0, skin.bg[0]);
+        grad.addColorStop(0.55, skin.bg[1]);
+        grad.addColorStop(1, skin.bg[2]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
         ctx.translate(canvasWidth / 2, canvasHeight / 2);
         ctx.scale(camera.zoom, camera.zoom);
@@ -3584,7 +3950,7 @@
             const alpha = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(animTime * 2 + s.phase));
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+            ctx.fillStyle = `rgba(${skin.starRgb}, ${alpha.toFixed(2)})`;
             ctx.fill();
           });
         }
@@ -3607,7 +3973,7 @@
           });
         } else {
           ctx.save();
-          ctx.strokeStyle = isLight ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.12)';
+          ctx.strokeStyle = skin.orbit || (isLight ? 'rgba(148, 163, 184, 0.22)' : 'rgba(148, 163, 184, 0.12)');
           ctx.lineWidth = 1.5;
           ctx.setLineDash([6, 8]);
           ctx.beginPath();
@@ -4352,7 +4718,14 @@
       function renderRewardsView() {
         const container = document.getElementById('rewardsContainer');
         const m = state.milestones;
+        ensureProgressionShape(state);
+        const prog = state.progression;
         const stats = getOverallStats();
+        const bonusPct = getLevelCoinBonusPct(stats.level);
+        const isDoubleToday = prog.doubleActiveDay === getTodayISO();
+        const shieldCount = prog.shieldCards || 0;
+        const doubleCount = prog.doubleCards || 0;
+        const spinsCount = prog.pendingSpins || 0;
 
         const dayOrder = [
           { k: '1', label: '週一' }, { k: '2', label: '週二' }, { k: '3', label: '週三' },
@@ -4367,6 +4740,28 @@
             <span style="font-size:11px; color:var(--muted-foreground, #94a3b8);">${state.settledDays[d.k] ? '已入帳' : '即時'}</span>
           </div>
         `).join('');
+
+        const skinButtons = Object.values(COSMOS_SKINS).map(sk => {
+          const unlocked = stats.level >= sk.minLevel;
+          const active = (state.spaceTheme || 'cosmos') === sk.id;
+          return `
+            <button data-select-skin="${sk.id}" style="
+              display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px;
+              border-radius:11px; cursor:pointer; text-align:left; min-height:44px;
+              border:2px solid ${active ? '#facc15' : (unlocked ? 'rgba(56,189,248,0.34)' : 'rgba(148,163,184,0.22)')};
+              background:${active ? 'rgba(250,204,21,0.14)' : 'rgba(8,16,33,0.72)'};
+              opacity:${unlocked ? 1 : 0.65};
+            ">
+              <span style="display:flex; align-items:center; gap:7px; min-width:0;">
+                <span style="width:18px; height:18px; border-radius:50%; flex-shrink:0; border:1px solid rgba(255,255,255,0.45); background:linear-gradient(135deg, ${sk.bg[0]}, ${sk.bg[2]});"></span>
+                <span style="font-size:12.5px; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sk.label}</span>
+              </span>
+              <span style="font-size:11px; font-weight:900; white-space:nowrap; color:${active ? '#fde047' : (unlocked ? '#7dd3fc' : '#94a3b8')};">
+                ${active ? '✓ 使用中' : (unlocked ? '套用' : `🔒 Lv.${sk.minLevel}`)}
+              </span>
+            </button>
+          `;
+        }).join('');
 
         const violinStages = ['基礎紮根', '第二分部穩定', '新北賽特優 ✓', '3月全國賽特優', '👑 第一部首席！'];
         const violinPills = violinStages.map((st, idx) => `
@@ -4385,20 +4780,28 @@
         `).join('');
 
         const rewardCards = state.rewards.map(r => {
+          const minLv = r.minLevel || 1;
+          const lockedByLevel = stats.level < minLv;
           const canAfford = state.walletPoints >= r.cost;
           const isSwitch = r.id === 'rw-1';
           const lockedBySchool = isSwitch && !stats.switchUnlocked;
-          return `<div class="reward-card">
+          const isReady = canAfford && !lockedBySchool && !lockedByLevel;
+          return `<div class="reward-card" style="${lockedByLevel ? 'opacity:0.76; border-style:dashed;' : ''}">
             <div>
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                 <span style="font-size:24px;">${r.icon}</span>
-                <span style="font-size:14px; font-weight:900; color:#facc15;">🪙 ${r.cost} 幣</span>
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <span style="font-size:11px; font-weight:900; padding:2px 7px; border-radius:999px; background:${lockedByLevel ? 'rgba(239,68,68,0.18)' : 'rgba(56,189,248,0.16)'}; color:${lockedByLevel ? '#fca5a5' : '#7dd3fc'};">
+                    ${lockedByLevel ? `🔒 需 Lv.${minLv}` : `🔓 Lv.${minLv}`}
+                  </span>
+                  <span style="font-size:14px; font-weight:900; color:#facc15;">🪙 ${r.cost} 幣</span>
+                </div>
               </div>
               <div style="font-size:15px; font-weight:800; margin-top:6px;">${r.title}</div>
               <div style="font-size:12px; color:var(--muted-foreground, #94a3b8); margin-top:3px;">${r.note}</div>
             </div>
-            <button class="${canAfford && !lockedBySchool ? 'primary-btn' : 'secondary-btn'}" data-redeem="${r.id}" style="width:100%; opacity:${canAfford && !lockedBySchool ? 1 : 0.65};">
-              ${lockedBySchool ? '🔒 先破今日學業80%' : (canAfford ? '🎁 立即兌換' : `還差 ${r.cost - state.walletPoints} 幣`)}
+            <button class="${isReady ? 'primary-btn' : 'secondary-btn'}" data-redeem="${r.id}" style="width:100%; opacity:${isReady ? 1 : 0.65};">
+              ${lockedByLevel ? `🔒 需達 Lv.${minLv} 解鎖` : (lockedBySchool ? '🔒 先破今日學業80%' : (canAfford ? '🎁 立即兌換' : `還差 ${r.cost - state.walletPoints} 幣`))}
             </button>
           </div>`;
         }).join('');
@@ -4421,22 +4824,75 @@
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
                 <h2 style="margin:0; font-size:18px; font-weight:800;">📊 本週訓練家戰績表（家長每週獎勵依據）</h2>
-                <div style="font-size:12.5px; color:var(--muted-foreground, #94a3b8); margin-top:3px;">本週累計表現：<strong>${weekTotal} 分</strong>・目前可用餘額：<strong style="color:#facc15;">🪙 ${state.walletPoints} 聯盟幣</strong></div>
+                <div style="font-size:12.5px; color:var(--muted-foreground, #94a3b8); margin-top:3px;">本週累計表現：<strong>${weekTotal} 分</strong>・目前可用餘額：<strong style="color:#facc15;">🪙 ${state.walletPoints} 聯盟幣</strong>${isDoubleToday ? ' ・ <strong style="color:#4ade80;">⚡ 今日結算 ×2 生效中！</strong>' : ''}</div>
               </div>
-              <button id="btnQuickSettleFromRewards" class="primary-btn">🪙 結算今日得分入帳</button>
+              <button id="btnQuickSettleFromRewards" class="primary-btn">🪙 結算今日得分入帳${isDoubleToday ? ' (×2!)' : ''}</button>
             </div>
             <div style="display:grid; grid-template-columns:repeat(7, minmax(60px, 1fr)); gap:8px; overflow-x:auto;">${weekBoxes}</div>
+          </div>
+
+          <!-- RPG Level Perks, Active Items, Cosmos Skins & Lucky Wheel -->
+          <div class="section-card" style="background:linear-gradient(135deg, rgba(168,85,247,0.14), rgba(14,27,52,0.96)); border-color:rgba(192,132,252,0.38);">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <h2 style="margin:0; font-size:18px; font-weight:800; color:#f8fafc;">🎒 RPG 等級特權・主動道具・星圖外觀＆幸運轉盤</h2>
+                <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">
+                  目前稱號：<strong style="color:#fde047;">Lv.${stats.level} ${stats.rankTitle}</strong> ｜ 結算聯盟幣被動加成：<strong style="color:#4ade80;">+${bonusPct}%</strong> ｜ 距離下一級還需 <strong>${XP_PER_LEVEL - stats.xpInLevel} XP</strong>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button class="primary-btn" data-open-wheel="1" style="background:linear-gradient(135deg,#ec4899,#a855f7); color:#ffffff;">🎡 升級幸運轉盤 (${spinsCount} 次)</button>
+                <button class="secondary-btn" data-gift-spin="1" style="border-color:rgba(250,204,21,0.45); color:#fde047;">🎁 家長加贈+1次</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#cbd5e1;">
+                <span>⚡ Lv.${stats.level} → Lv.${stats.level + 1} 累積經驗值（每升 1 級送 1 次幸運轉盤、偶數級加送雙倍卡！）</span>
+                <strong style="color:#fde047;">${stats.xpInLevel} / ${XP_PER_LEVEL} XP (${stats.coreLevelPct}%)</strong>
+              </div>
+              <div class="evo-bar-track" style="height:9px;">
+                <div style="height:100%; width:${stats.coreLevelPct}%; background:linear-gradient(90deg, #38bdf8, #a855f7, #facc15); border-radius:999px;"></div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div style="padding:11px 12px; border-radius:12px; background:rgba(8,16,33,0.72); border:1px solid rgba(56,189,248,0.34); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:14px; font-weight:900; color:#7dd3fc;">🛡️ 免扣幣護盾卡 ×${shieldCount}</div>
+                  <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">被敵人攻擊時在防衛戰發動，免練習擊退並退回今日扣幣！</div>
+                </div>
+                <span style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:800; background:rgba(56,189,248,0.16); color:#7dd3fc;">遇敵時發動</span>
+              </div>
+
+              <div style="padding:11px 12px; border-radius:12px; background:rgba(8,16,33,0.72); border:1px solid rgba(250,204,21,0.34); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:14px; font-weight:900; color:#fde047;">⚡ 雙倍加倍卡 ×${doubleCount}</div>
+                  <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">今日啟用後，按「結算今日得分」聯盟幣與 XP 全部 ×2！</div>
+                </div>
+                ${isDoubleToday
+                  ? `<span style="padding:6px 11px; border-radius:10px; font-size:12px; font-weight:900; background:rgba(34,197,94,0.22); border:1px solid rgba(74,222,128,0.5); color:#86efac;">✓ 今日已啟用 ×2</span>`
+                  : `<button class="primary-btn" data-activate-double="1" style="padding:7px 12px; min-height:36px; opacity:${doubleCount > 0 ? 1 : 0.55};">${doubleCount > 0 ? '⚡ 今日啟用 ×2' : '道具已用完'}</button>`}
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              <div style="font-size:13px; font-weight:800; color:#e2e8f0;">🌌 解鎖星圖宇宙主題外觀（升級自動解鎖・即時切換！）</div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px;">
+                ${skinButtons}
+              </div>
+            </div>
           </div>
 
           <!-- Rewards Exchange Shop -->
           <div class="section-card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-              <h2 style="margin:0; font-size:18px; font-weight:800;">🎁 寶可夢聯盟獎勵兌換商店</h2>
-              <span style="font-size:12.5px; color:#4ade80; font-weight:700;">完成任務存聯盟幣 → 透明兌換 Switch / 卡牌 / 機台！</span>
+              <h2 style="margin:0; font-size:18px; font-weight:800;">🎁 寶可夢聯盟獎勵兌換商店（依等級解鎖夢幻大獎！）</h2>
+              <span style="font-size:12.5px; color:#4ade80; font-weight:700;">完成任務升級＋存聯盟幣 → 透明解鎖 Switch / 卡牌 / 機台 / 傳說大獎！</span>
             </div>
             <div class="grid-3">${rewardCards}</div>
             <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
-              <span class="field-label" style="margin:0;">🧾 最近兌換紀錄（爸媽核對用）</span>
+              <span class="field-label" style="margin:0;">🧾 最近兌換＆轉盤得獎紀錄（爸媽核對用）</span>
               ${logsHtml}
             </div>
           </div>
@@ -4669,15 +5125,19 @@
         if (delta <= 0 && already > 0) {
           showToast('今天的得分已經存入聯盟幣與經驗值囉！準備好明天再出發！');
         } else {
-          const gainedXp = Math.max(0, delta);
+          const isDouble = state.progression.doubleActiveDay === getTodayISO();
+          const mult = isDouble ? 2 : 1;
+          const baseDelta = Math.max(0, delta);
+          const gainedXp = baseDelta * mult;
           const bonusPct = getLevelCoinBonusPct(state.progression.level);
-          const gainedCoins = Math.round(gainedXp * (1 + bonusPct / 100));
+          const gainedCoins = Math.round(baseDelta * (1 + bonusPct / 100) * mult);
           state.walletPoints += gainedCoins;
           state.progression.totalXp += gainedXp;
+          if (isDouble) state.progression.doubleActiveDay = '';
           state.settledDays[dayKey] = stats.earnedScore;
           if (stats.weightedPct >= 75) state.streakDays = (state.streakDays || 1) + 1;
           playTone('evolve');
-          showToast(`🪙 結算完成！+${gainedCoins} 聯盟幣${bonusPct > 0 ? ` (含 Lv.${state.progression.level} +${bonusPct}% 加成)` : ''} ＋ +${gainedXp} 升級 XP！`);
+          showToast(`🪙 結算完成！${isDouble ? '⚡ 雙倍加倍卡 ×2 發動！' : ''}+${gainedCoins} 聯盟幣${bonusPct > 0 ? ` (含 Lv.${state.progression.level} +${bonusPct}% 加成)` : ''} ＋ +${gainedXp} 升級 XP！`);
         }
 
         // Advance to next weekday: ONLY reset daily tasks (weekly courses stay lit all week!)
@@ -5143,9 +5603,16 @@
       });
 
       document.getElementById('btnBackdrop').addEventListener('click', () => {
-        state.spaceTheme = state.spaceTheme === 'cosmos' ? 'daylight' : 'cosmos';
-        saveState(false);
+        const stats = getOverallStats();
+        const unlocked = Object.values(COSMOS_SKINS).filter(s => stats.level >= s.minLevel);
+        const curIdx = unlocked.findIndex(s => s.id === state.spaceTheme);
+        const nextSkin = unlocked[(curIdx + 1) % unlocked.length] || COSMOS_SKINS.cosmos;
+        state.spaceTheme = nextSkin.id;
+        saveState(canEdit());
         updateHUD(false);
+        if (state.viewMode === 'rewards') renderRewardsView();
+        playTone('click');
+        showToast(`🎨 星圖背景已切換為【${nextSkin.label}】！`);
       });
 
       document.getElementById('btnZoomIn').addEventListener('click', () => { camera.zoom = Math.min(2.2, camera.zoom * 1.18); });
@@ -5293,7 +5760,7 @@
           if (item) {
             item[field] = !item[field];
             syncContactBookToSchoolNodes();
-            const allPacked = cb.items.length > 0 && cb.items.every(i => i.packed);
+            const allPacked = dayData.items.length > 0 && dayData.items.every(i => i.packed);
             if (allPacked && !state.defense.invasions.some(i => i.category === 'homework')) {
               markPracticeToday('homework', true);
             }
@@ -5351,11 +5818,28 @@
 
       // Rewards & Milestones View Delegated Events
       document.getElementById('rewardsContainer').addEventListener('click', (e) => {
-        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-badge], [data-swim-skill], [data-gym-toggle], #btnLogCube, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
+        if (e.target.closest('[data-open-wheel]')) {
+          openLuckyWheelModal();
+          return;
+        }
+        const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-activate-double], [data-gift-spin], [data-select-skin], [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-badge], [data-swim-skill], [data-gym-toggle], #btnLogCube, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
         if (actionable && !requireEdit()) return;
 
         if (e.target.id === 'btnQuickSettleFromRewards') {
           settleToday();
+          return;
+        }
+        if (e.target.closest('[data-activate-double]')) {
+          activateDoubleCardToday();
+          return;
+        }
+        if (e.target.closest('[data-gift-spin]')) {
+          grantParentBonusSpin();
+          return;
+        }
+        const skinBtn = e.target.closest('[data-select-skin]');
+        if (skinBtn) {
+          selectCosmosSkin(skinBtn.dataset.selectSkin);
           return;
         }
 
@@ -5364,6 +5848,11 @@
           const r = state.rewards.find(x => x.id === redeemBtn.dataset.redeem);
           if (!r) return;
           const stats = getOverallStats();
+          const minLv = r.minLevel || 1;
+          if (stats.level < minLv) {
+            showToast(`🔒 【${r.title}】需要升級到 Lv.${minLv} 才能解鎖兌換喔！（目前 Lv.${stats.level}）`);
+            return;
+          }
           if (r.id === 'rw-1' && !stats.switchUnlocked) {
             showToast('🔒 先把今日學業主線（帶回/寫完/裝包）充能到 80% 才能換 Switch 喔！');
             return;
@@ -5694,6 +6183,10 @@
       document.getElementById('btnRerollDefenseChallenge').addEventListener('click', rerollDefenseChallenge);
       document.getElementById('btnRerollDefenseQuiz').addEventListener('click', rerollDefenseQuiz);
       document.getElementById('btnDefeatEnemy').addEventListener('click', defeatActiveEnemy);
+      document.getElementById('btnUseShieldCard').addEventListener('click', useShieldCardOnActiveEnemy);
+      document.getElementById('btnLuckyWheel').addEventListener('click', openLuckyWheelModal);
+      document.getElementById('btnSpinWheel').addEventListener('click', spinLuckyWheel);
+      document.getElementById('btnParentGiftSpin').addEventListener('click', grantParentBonusSpin);
 
       document.getElementById('defenseQuizOptions').addEventListener('click', (e) => {
         const optBtn = e.target.closest('[data-quiz-opt]');
