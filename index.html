@@ -1559,74 +1559,311 @@
         </svg>`;
       }
 
-      // Real contact book data from uploaded photos (11/30 Mon - 12/04 Fri)
-      function createContactBook() {
+      // Multi-Week Contact Book Metadata & Verified Homework PDF Packs (Weeks 14, 15, 16)
+      const WEEK_META = {
+        w15: {
+          id: 'w15',
+          shortLabel: '第15週 12/07–12/11（國十一＋數U9）',
+          dayPills: { '1': '一 12/07', '2': '二 12/08', '3': '三 12/09', '4': '四 12/10', '5': '五 12/11', '6': '六 12/12', '0': '日 12/13' }
+        },
+        w16: {
+          id: 'w16',
+          shortLabel: '第16週 12/14–12/18（國十二＋數U9）',
+          dayPills: { '1': '一 12/14', '2': '二 12/15', '3': '三 12/16', '4': '四 12/17', '5': '五 12/18', '6': '六 12/19', '0': '日 12/20' }
+        },
+        w14: {
+          id: 'w14',
+          shortLabel: '第14週 11/30–12/04（國十＋數U8）',
+          dayPills: { '1': '一 11/30', '2': '二 12/01', '3': '三 12/02', '4': '四 12/03', '5': '五 12/04', '6': '六 12/05', '0': '日 12/06' }
+        }
+      };
+
+      function getDefaultWeekIdForToday() {
+        const today = getTodayISO();
+        if (today >= '2026-12-14') return 'w16';
+        return 'w15';
+      }
+
+      const WEEK_HOMEWORK_PACKS = {
+        w15: {
+          title: '第15週作業原稿速查卡（12/07–12/11｜國十一《兔子先生等等我》＋ 數U9 小數）',
+          subtitle: '已同步老師 Google Drive 聯絡簿15-16、圈詞11、句子練習11、數八題1211 原稿！週三／週四請留意服裝紅字提醒。',
+          contactBookPdfUrl: 'https://drive.google.com/file/d/1yFm1ln_A-0wmKzJA5_HOg05jvqX2e8GM/view',
+          pdfLinks: [
+            { label: '📄 聯絡簿 15-16', url: 'https://drive.google.com/file/d/1yFm1ln_A-0wmKzJA5_HOg05jvqX2e8GM/view' },
+            { label: '📝 圈詞 11 原稿', url: 'https://drive.google.com/file/d/1osMC2EoxQNTaMZGWbCsITp4UAyU11ZW3/view' },
+            { label: '✍️ 句子練習 11', url: 'https://drive.google.com/file/d/1Mj-IgzxQSF-ULIWdi43xQPLowU7dr-cO/view' },
+            { label: '🧮 數八題 1211', url: 'https://drive.google.com/file/d/1Ba_vTFrGgL_cDgv9JDWLj9VTnY9xFemr/view' }
+          ],
+          vocabTitle: '國十一《兔子先生等等我》圈詞表',
+          vocabList: ['掉進', '背心', '懷錶', '深不見底', '上鎖', '鑰匙', '果汁', '標示', '迫不及待', '口袋', '哭了', '盒子', '著急', '扇子', '遲到'],
+          sentenceTitle: '週三 12/09 句子練習 11（共 5 題）',
+          sentences: ['東張西望—', '半信半疑—', '迫不及待—', '不由自主—', '……以免……—'],
+          mathTitle: '週五 12/11 數八題（小數化聚＆四則混合 8 題）',
+          math8: [
+            { q: '3.07 = (　)個 1 + (　)個 0.1 + (　)個 0.01', a: '3, 0, 7' },
+            { q: '10.26 = (　)個 0.01', a: '1026' },
+            { q: '5 + 69 個 0.1 = (　)', a: '11.9' },
+            { q: '9 個 0.1 + 15 個 0.01 = (　)', a: '1.05' },
+            { q: '10.02 + 1.09 =', a: '11.11' },
+            { q: '3.22 + 0.8 =', a: '4.02' },
+            { q: '4.25 - 2 × (0.27 + 0.73) =', a: '2.25' },
+            { q: '25 × 5 - (7 - 5) × 50 =', a: '25' }
+          ]
+        },
+        w16: {
+          title: '第16週作業原稿速查卡（12/14–12/18｜國十二《老鞋匠和小精靈》＋ 數U9 小數加減應用）',
+          subtitle: '已同步老師 Google Drive 聯絡簿15-16、圈詞12、句子練習12、數八題1218 原稿！本週圈詞增至 19 個，建議提早分天練習。',
+          contactBookPdfUrl: 'https://drive.google.com/file/d/1yFm1ln_A-0wmKzJA5_HOg05jvqX2e8GM/view',
+          pdfLinks: [
+            { label: '📄 聯絡簿 15-16', url: 'https://drive.google.com/file/d/1yFm1ln_A-0wmKzJA5_HOg05jvqX2e8GM/view' },
+            { label: '📝 圈詞 12 原稿', url: 'https://drive.google.com/file/d/13cuqTDSpNRxzeTXgt4uxRT6cu8VtK0dw/view' },
+            { label: '✍️ 句子練習 12', url: 'https://drive.google.com/file/d/1kR6uobZuvruy4S_fBi45ja9pQ-VTJdFX/view' },
+            { label: '🧮 數八題 1218', url: 'https://drive.google.com/file/d/1A-cUtzfCnwqWjLu859bOIzDCAuZyflBd/view' }
+          ],
+          vocabTitle: '國十二《老鞋匠和小精靈》圈詞表',
+          vocabList: ['擺滿', '妻子', '耐心', '皮革', '賣出', '顧客', '雙倍', '喜出望外', '謎團', '鐘聲', '敲響', '精靈', '熟練', '鐵鎚', '嘖嘖稱奇', '衣裳', '手舞足蹈', '蹦跳', '內心'],
+          sentenceTitle: '週三 12/16 句子練習 12（共 5 題）',
+          sentences: ['遠近知名—', '喜出望外—', '百思不解—', '雖然……卻……—', '與其……不如……—'],
+          mathTitle: '週五 12/18 數八題（二位小數加減直式＆應用題 8 題）',
+          math8: [
+            { q: '3.47 + 2.35 =', a: '5.82' },
+            { q: '6.72 - 1.32 =', a: '5.4' },
+            { q: '9.85 + 84.7 =', a: '94.55' },
+            { q: '40.3 - 7.54 =', a: '32.76' },
+            { q: '0.79 + 59.22 =', a: '60.01' },
+            { q: '300 - 7.06 =', a: '292.94' },
+            { q: '爸爸去爬山，上山走了 28.78 公里，下山走了 31.42 公里，爸爸上、下山共走了幾公里？', a: '60.2 公里' },
+            { q: '媽媽買一包麵粉，做蛋糕用了 2.17 公斤，還剩下 2.83 公斤，這包麵粉原來重多少公斤？', a: '5 公斤' }
+          ]
+        },
+        w14: {
+          title: '第14週作業原稿速查卡（11/30–12/04｜國十《奇幻旋律》＋ 數U8 併式）',
+          subtitle: '已留存第 14 週聯絡簿與作業原檔連結，方便期末複習隨時回查！',
+          contactBookPdfUrl: 'https://drive.google.com/file/d/1oKPcQkQ0EbYR79BC0qQCr5xz2WFQnMq-/view',
+          pdfLinks: [
+            { label: '📄 聯絡簿 14', url: 'https://drive.google.com/file/d/1oKPcQkQ0EbYR79BC0qQCr5xz2WFQnMq-/view' },
+            { label: '📝 圈詞 10 原稿', url: 'https://drive.google.com/file/d/19JizcqsuMgGJft19oqEo_2LC3RjocRmI/view' },
+            { label: '✍️ 句子練習 10', url: 'https://drive.google.com/file/d/1J9cJ_9F-7NQt76IiP5Z9LkBaWX_9lluO/view' },
+            { label: '🧮 數八題 1204', url: 'https://drive.google.com/file/d/1ud1pkgXIV5X4qK4o1kKxibxzklQqLsL6/view' }
+          ],
+          vocabTitle: '國十《奇幻旋律》圈詞表',
+          vocabList: ['奇幻旋律', '輕薄薄', '瞬間', '遨遊', '體驗', '牙尖', '芝麻', '大盜', '邁開', '貪念'],
+          sentenceTitle: '週三 12/02 句子練習 10（共 5 題）',
+          sentences: ['天馬行空—', '一轉眼—', '千山萬水—', '山珍海味—', '照樣造句—'],
+          mathTitle: '週五 12/04 數八題（四則混合運算）',
+          math8: []
+        }
+      };
+
+      // Real contact book data across Weeks 14, 15, 16 from Google Drive PDFs
+      function createContactBookWeeks() {
         return {
-          '1': {
-            dateLabel: '11/30 星期一（🎹 鋼琴課日）',
-            focus: '國語康軒第十課〈奇幻旋律〉起步＋數學翰林第八單元〈兩步驟問題與併式〉',
-            items: [
-              { id: 'cb-1-1', title: '國乙 P.35–P.36', brought: false, done: false, packed: false },
-              { id: 'cb-1-2', title: '聽寫錯字半行', brought: false, done: false, packed: false },
-              { id: 'cb-1-3', title: '數習 P.84–P.85（翰林U8 兩步驟問題與加減併式）', brought: false, done: false, packed: false }
-            ]
+          w15: {
+            '1': {
+              dateLabel: '12/07 星期一（🎹 鋼琴課日）',
+              focus: '第15週啟動！國十一《兔子先生等等我》國甲起跑＋數學 U9 二位小數同步推進',
+              items: [
+                { id: 'w15-1-1', title: '國甲 P.45–P.46（國十一《兔子先生等等我》生字）', brought: false, done: false, packed: false },
+                { id: 'w15-1-2', title: '聽寫錯字半行', brought: false, done: false, packed: false },
+                { id: 'w15-1-3', title: '數習 P.84–P.85（翰林U9 二位小數）', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '12/08 星期二（🎻 弦樂團練・🧠 資優班）',
+              focus: '國甲＋國習＋數習三本同步推進，先瞄一眼國十一 15 個圈詞！',
+              items: [
+                { id: 'w15-2-1', title: '國甲 P.47–P.48', brought: false, done: false, packed: false },
+                { id: 'w15-2-2', title: '國習 P.86–P.87', brought: false, done: false, packed: false },
+                { id: 'w15-2-3', title: '數習 P.86–P.87', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '12/09 星期三（🧠 資優班・🌍 思奇美語・🏊 晚上游泳）',
+              focus: '滿檔日＋句子練習 5 題！別忘記明天要穿適合運動的便服喔！',
+              alert: '★ 明穿適合運動的便服',
+              items: [
+                { id: 'w15-3-1', title: '國甲 P.49–P.50', brought: false, done: false, packed: false },
+                { id: 'w15-3-2', title: '國習 P.88–P.89', brought: false, done: false, packed: false },
+                { id: 'w15-3-3', title: '數習 P.88–P.89', brought: false, done: false, packed: false },
+                { id: 'w15-3-4', title: '句子練習（東張西望／半信半疑／迫不及待／不由自主／……以免……）', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '12/10 星期四（🧠 資優班・🤸 體操課日）',
+              focus: '寫完國甲＋國習＋數習再去開心上體操課，預習國十一圈詞準備明天聽寫！',
+              alert: '★ 明穿運動服',
+              items: [
+                { id: 'w15-4-1', title: '國甲 P.51–P.52', brought: false, done: false, packed: false },
+                { id: 'w15-4-2', title: '國習 P.90–P.91', brought: false, done: false, packed: false },
+                { id: 'w15-4-3', title: '數習 P.90–P.91', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '12/11 星期五（🧠 資優班・🌍 思奇美語）',
+              focus: '國十一聽寫大考＋數八題 1211（小數化聚＆四則混合）！記得小數點對齊驗算！',
+              items: [
+                { id: 'w15-5-1', title: '國十一圈詞（15個：掉進/背心/懷錶/深不見底/上鎖/鑰匙/果汁/標示/迫不及待/口袋/哭了/盒子/著急/扇子/遲到）', brought: false, done: false, packed: false },
+                { id: 'w15-5-2', title: '國十一漫畫（兔子先生等等我）', brought: false, done: false, packed: false },
+                { id: 'w15-5-3', title: '考國十一聽寫', brought: false, done: false, packed: false },
+                { id: 'w15-5-4', title: '數八題（1211 小數化聚＆四則 8 題）', brought: false, done: false, packed: false },
+                { id: 'w15-5-5', title: '國習 P.92–P.93', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '12/12 星期六（🎻 弦樂個練・週末強化探索日）',
+              focus: '小提琴個別課衝刺全國賽＆第一部首席＋複習國十一與小數化聚錯題',
+              items: [
+                { id: 'w15-6-1', title: '檢查第15週所有作業訂正完畢並放回書包', brought: true, done: false, packed: false },
+                { id: 'w15-6-2', title: '南一自然（光和能源）／康軒社會／HWG3 英語期末單元複習 20 分鐘', brought: true, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '12/13 星期日（🏆 週結算領獎・準備第16週書包）',
+              focus: '跟爸媽結算第15週聯盟幣換大獎＋整理週一書包與鋼琴譜',
+              items: [
+                { id: 'w15-0-1', title: '對照課表整理 12/14 週一書包、鉛筆盒與鋼琴譜', brought: true, done: false, packed: false },
+                { id: 'w15-0-2', title: '預習國十二《老鞋匠和小精靈》＋數八題 1211 錯題訂正', brought: true, done: false, packed: false }
+              ]
+            }
           },
-          '2': {
-            dateLabel: '12/01 星期二（🎻 弦樂團練・🧠 資優班）',
-            focus: '國乙＋國習同步推進・數學括號先算與四則併式',
-            items: [
-              { id: 'cb-2-1', title: '國乙 P.37–P.38', brought: false, done: false, packed: false },
-              { id: 'cb-2-2', title: '國習 P.78–P.79', brought: false, done: false, packed: false },
-              { id: 'cb-2-3', title: '數習 P.86–P.87', brought: false, done: false, packed: false }
-            ]
+          w16: {
+            '1': {
+              dateLabel: '12/14 星期一（🎹 鋼琴課日）',
+              focus: '第16週啟動！國十二《老鞋匠和小精靈》國乙起步＋數習小數加減衝刺',
+              items: [
+                { id: 'w16-1-1', title: '國乙 P.46（國十二《老鞋匠和小精靈》生字）', brought: false, done: false, packed: false },
+                { id: 'w16-1-2', title: '聽寫錯字半行', brought: false, done: false, packed: false },
+                { id: 'w16-1-3', title: '數習 P.92–P.93（翰林U9 二位小數加減）', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '12/15 星期二（🎻 弦樂團練・🧠 資優班）',
+              focus: '國乙＋國習＋數習三線推進，本週圈詞共 19 個可提早看熟難字（鐵鎚、嘖嘖稱奇、衣裳、手舞足蹈）！',
+              items: [
+                { id: 'w16-2-1', title: '國乙 P.47–P.48', brought: false, done: false, packed: false },
+                { id: 'w16-2-2', title: '國習 P.94–P.95', brought: false, done: false, packed: false },
+                { id: 'w16-2-3', title: '數習 P.94–P.95', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '12/16 星期三（🧠 資優班・🌍 思奇美語・🏊 晚上游泳）',
+              focus: '滿檔日！善用放學空檔寫完句子練習 12（5 題），晚上開心去 YMCA 游海豚班！',
+              items: [
+                { id: 'w16-3-1', title: '國乙 P.49–P.50', brought: false, done: false, packed: false },
+                { id: 'w16-3-2', title: '國習 P.96–P.97', brought: false, done: false, packed: false },
+                { id: 'w16-3-3', title: '數習 P.96–P.97', brought: false, done: false, packed: false },
+                { id: 'w16-3-4', title: '句子練習（遠近知名／喜出望外／百思不解／雖然……卻……／與其……不如……）', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '12/17 星期四（🧠 資優班・🤸 體操課日）',
+              focus: '先完成作業再開心上體操課，今晚抽考國十二 19 個圈詞備戰聽寫！',
+              items: [
+                { id: 'w16-4-1', title: '國乙 P.51–P.52', brought: false, done: false, packed: false },
+                { id: 'w16-4-2', title: '國習 P.98–P.99', brought: false, done: false, packed: false },
+                { id: 'w16-4-3', title: '數習 P.98–P.99', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '12/18 星期五（🧠 資優班・🌍 思奇美語）',
+              focus: '國十二聽寫大考＋數八題 1218（小數直式加減＆應用題）！特別小心 300 - 7.06 借位！',
+              items: [
+                { id: 'w16-5-1', title: '國十二圈詞（19個：擺滿/妻子/耐心/皮革/賣出/顧客/雙倍/喜出望外/謎團/鐘聲/敲響/精靈/熟練/鐵鎚/嘖嘖稱奇/衣裳/手舞足蹈/蹦跳/內心）', brought: false, done: false, packed: false },
+                { id: 'w16-5-2', title: '國十二漫畫（老鞋匠和小精靈）', brought: false, done: false, packed: false },
+                { id: 'w16-5-3', title: '考國十二聽寫', brought: false, done: false, packed: false },
+                { id: 'w16-5-4', title: '數八題（1218 小數加減與應用 8 題）', brought: false, done: false, packed: false },
+                { id: 'w16-5-5', title: '國乙 P.53', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '12/19 星期六（🎻 弦樂個練・期末倒數 3 週強化日）',
+              focus: '小提琴個別課＋國語 L7–L12 錯字總檢核＋自然電路／社會節慶預習',
+              items: [
+                { id: 'w16-6-1', title: '檢查第16週所有作業訂正完畢並放回書包', brought: true, done: false, packed: false },
+                { id: 'w16-6-2', title: '南一自然（電路好好玩）／康軒社會（家鄉作息與節慶）／HWG3 U4 複習 20 分鐘', brought: true, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '12/20 星期日（🏆 週結算領獎・準備下週書包）',
+              focus: '跟爸媽結算第16週聯盟幣換大獎＋整理週一書包與鋼琴譜',
+              items: [
+                { id: 'w16-0-1', title: '對照課表整理週一書包、鉛筆盒與鋼琴譜', brought: true, done: false, packed: false },
+                { id: 'w16-0-2', title: '翰林數學 U9 小數錯題驗算複習 10 題', brought: true, done: false, packed: false }
+              ]
+            }
           },
-          '3': {
-            dateLabel: '12/02 星期三（🧠 資優班・🌍 思奇美語・🏊 晚上游泳）',
-            focus: '滿檔日！務必抓空檔寫完句子練習 5 題，晚上開心去游蝶式！',
-            items: [
-              { id: 'cb-3-1', title: '國乙 P.39–P.40', brought: false, done: false, packed: false },
-              { id: 'cb-3-2', title: '國習 P.80–P.81', brought: false, done: false, packed: false },
-              { id: 'cb-3-3', title: '數習 P.88–P.89', brought: false, done: false, packed: false },
-              { id: 'cb-3-4', title: '句子練習（天馬行空/一轉眼/千山萬水/山珍海味/照樣造句）', brought: false, done: false, packed: false }
-            ]
-          },
-          '4': {
-            dateLabel: '12/03 星期四（🧠 資優班・🤸 體操課日）',
-            focus: '特別注意紅字＋P.45！先完成作業再開心上體操課，預習國十圈詞明天考聽寫',
-            items: [
-              { id: 'cb-4-1', title: '國乙 P.41–P.42 ＋ P.45（紅字別漏！）', brought: false, done: false, packed: false },
-              { id: 'cb-4-2', title: '國習 P.82–P.83', brought: false, done: false, packed: false },
-              { id: 'cb-4-3', title: '數習 P.90–P.91', brought: false, done: false, packed: false }
-            ]
-          },
-          '5': {
-            dateLabel: '12/04 星期五（🧠 資優班・🌍 思奇美語）',
-            focus: '國十聽寫大考＋數八題四則混合驗算！完成迎接週末！',
-            items: [
-              { id: 'cb-5-1', title: '國十圈詞（奇幻旋律/輕薄薄/瞬間/遨遊/體驗/牙尖/芝麻/大盜/邁開/貪念）', brought: false, done: false, packed: false },
-              { id: 'cb-5-2', title: '國十漫畫（飛天魔毯・芝麻開門・神燈）', brought: false, done: false, packed: false },
-              { id: 'cb-5-3', title: '準備考國十聽寫', brought: false, done: false, packed: false },
-              { id: 'cb-5-4', title: '數八題（1204 四則混合 8 題，記得先括號、先乘除後加減）', brought: false, done: false, packed: false },
-              { id: 'cb-5-5', title: '國習 P.84–P.85', brought: false, done: false, packed: false }
-            ]
-          },
-          '6': {
-            dateLabel: '星期六（🎻 弦樂個練・週末強化探索日）',
-            focus: '小提琴個別課衝刺全國賽＆第一部首席＋五科單元超前複習＋魔方/積木',
-            items: [
-              { id: 'cb-6-1', title: '檢查本週所有作業訂正完畢並放回書包', brought: true, done: false, packed: false },
-              { id: 'cb-6-2', title: '南一自然／康軒社會／HWG3 英語期末單元複習 20 分鐘', brought: true, done: false, packed: false }
-            ]
-          },
-          '0': {
-            dateLabel: '星期日（🏆 週結算領獎・準備週一書包）',
-            focus: '跟爸媽結算本週聯盟幣換大獎＋整理週一書包與鋼琴譜',
-            items: [
-              { id: 'cb-0-1', title: '對照課表整理週一書包、鉛筆盒與鋼琴譜', brought: true, done: false, packed: false },
-              { id: 'cb-0-2', title: '翰林數學錯題本複習 10 題', brought: true, done: false, packed: false }
-            ]
+          w14: {
+            '1': {
+              dateLabel: '11/30 星期一（🎹 鋼琴課日）',
+              focus: '國語康軒第十課〈奇幻旋律〉起步＋數學翰林第八單元〈兩步驟問題與併式〉',
+              items: [
+                { id: 'cb-1-1', title: '國乙 P.35–P.36', brought: false, done: false, packed: false },
+                { id: 'cb-1-2', title: '聽寫錯字半行', brought: false, done: false, packed: false },
+                { id: 'cb-1-3', title: '數習 P.84–P.85（翰林U8 兩步驟問題與加減併式）', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '12/01 星期二（🎻 弦樂團練・🧠 資優班）',
+              focus: '國乙＋國習同步推進・數學括號先算與四則併式',
+              items: [
+                { id: 'cb-2-1', title: '國乙 P.37–P.38', brought: false, done: false, packed: false },
+                { id: 'cb-2-2', title: '國習 P.78–P.79', brought: false, done: false, packed: false },
+                { id: 'cb-2-3', title: '數習 P.86–P.87', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '12/02 星期三（🧠 資優班・🌍 思奇美語・🏊 晚上游泳）',
+              focus: '滿檔日！務必抓空檔寫完句子練習 5 題，晚上開心去游蝶式！',
+              items: [
+                { id: 'cb-3-1', title: '國乙 P.39–P.40', brought: false, done: false, packed: false },
+                { id: 'cb-3-2', title: '國習 P.80–P.81', brought: false, done: false, packed: false },
+                { id: 'cb-3-3', title: '數習 P.88–P.89', brought: false, done: false, packed: false },
+                { id: 'cb-3-4', title: '句子練習（天馬行空/一轉眼/千山萬水/山珍海味/照樣造句）', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '12/03 星期四（🧠 資優班・🤸 體操課日）',
+              focus: '特別注意紅字＋P.45！先完成作業再開心上體操課，預習國十圈詞明天考聽寫',
+              items: [
+                { id: 'cb-4-1', title: '國乙 P.41–P.42 ＋ P.45（紅字別漏！）', brought: false, done: false, packed: false },
+                { id: 'cb-4-2', title: '國習 P.82–P.83', brought: false, done: false, packed: false },
+                { id: 'cb-4-3', title: '數習 P.90–P.91', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '12/04 星期五（🧠 資優班・🌍 思奇美語）',
+              focus: '國十聽寫大考＋數八題四則混合驗算！完成迎接週末！',
+              items: [
+                { id: 'cb-5-1', title: '國十圈詞（奇幻旋律/輕薄薄/瞬間/遨遊/體驗/牙尖/芝麻/大盜/邁開/貪念）', brought: false, done: false, packed: false },
+                { id: 'cb-5-2', title: '國十漫畫（飛天魔毯・芝麻開門・神燈）', brought: false, done: false, packed: false },
+                { id: 'cb-5-3', title: '準備考國十聽寫', brought: false, done: false, packed: false },
+                { id: 'cb-5-4', title: '數八題（1204 四則混合 8 題，記得先括號、先乘除後加減）', brought: false, done: false, packed: false },
+                { id: 'cb-5-5', title: '國習 P.84–P.85', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '12/05 星期六（🎻 弦樂個練・週末強化探索日）',
+              focus: '小提琴個別課衝刺全國賽＆第一部首席＋五科單元超前複習＋魔方/積木',
+              items: [
+                { id: 'cb-6-1', title: '檢查本週所有作業訂正完畢並放回書包', brought: true, done: false, packed: false },
+                { id: 'cb-6-2', title: '南一自然／康軒社會／HWG3 英語期末單元複習 20 分鐘', brought: true, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '12/06 星期日（🏆 週結算領獎・準備週一書包）',
+              focus: '跟爸媽結算本週聯盟幣換大獎＋整理週一書包與鋼琴譜',
+              items: [
+                { id: 'cb-0-1', title: '對照課表整理週一書包、鉛筆盒與鋼琴譜', brought: true, done: false, packed: false },
+                { id: 'cb-0-2', title: '翰林數學錯題本複習 10 題', brought: true, done: false, packed: false }
+              ]
+            }
           }
         };
+      }
+
+      function createContactBook() {
+        return createContactBookWeeks()[getDefaultWeekIdForToday()];
       }
 
       // Danfeng Elementary (新北市新莊區丹鳳國小) 115-1 Grade 4 Verified Publisher Finals Roadmap (1/8-1/9)
@@ -1637,9 +1874,9 @@
             color: '#facc15',
             units: [
               { id: 'ex-c1', name: 'L7–L9 複習（含建築界的長頸鹿、請到我的家鄉來）', week: '11/27–12/06', level: 1 },
-              { id: 'ex-c2', name: 'L10 奇幻旋律（圈詞10個、句子練習、聽寫）', week: '11/30–12/04 本週主戰', level: 1 },
-              { id: 'ex-c3', name: 'L11 兔子先生等等我（生字、部首、閱讀理解）', week: '12/07–12/13', level: 0 },
-              { id: 'ex-c4', name: 'L12 許願椅／老鞋匠與小精靈（課文大意與修辭）', week: '12/14–12/20', level: 0 },
+              { id: 'ex-c2', name: 'L10 奇幻旋律（圈詞10個、句子練習、聽寫）', week: '11/30–12/04（第14週）', level: 1 },
+              { id: 'ex-c3', name: 'L11 兔子先生等等我（圈詞15個、句子5題、國甲＆聽寫）', week: '12/07–12/13（第15週主戰）', level: 0 },
+              { id: 'ex-c4', name: 'L12 老鞋匠和小精靈（圈詞19個、句子5題、國乙＆聽寫）', week: '12/14–12/20（第16週主戰）', level: 0 },
               { id: 'ex-c5', name: '學習地圖三＆四＋全範圍錯字歸零總複習', week: '12/21–01/07', level: 0 }
             ]
           },
@@ -1650,7 +1887,7 @@
               { id: 'ex-m1', name: 'U6 除法（除以一／二／三位數、多個0的除法）', week: '期中後已教・保持手感', level: 2 },
               { id: 'ex-m2', name: 'U7 三角形與全等（邊角分類、畫三角形、認識全等）', week: '11/27–12/06 複習確認', level: 1 },
               { id: 'ex-m3', name: 'U8 兩步驟問題與併式（加減／乘除混合、括號先算）', week: '11/30–12/04 數習P.84–91', level: 1 },
-              { id: 'ex-m4', name: 'U9 二位小數（百分位、小數化聚、長度與小數加減）', week: '12/07–12/18', level: 0 },
+              { id: 'ex-m4', name: 'U9 二位小數（小數化聚、四則加減與應用｜數八題1211＆1218）', week: '12/07–12/18（第15–16週主戰）', level: 0 },
               { id: 'ex-m5', name: 'U10 統計圖表（報讀／製作長條圖、報讀折線圖）', week: '12/21–12/27', level: 0 },
               { id: 'ex-m6', name: '考前計時模擬卷＋驗算零粗心（拿前三名關鍵！）', week: '12/28–01/07', level: 0 }
             ]
@@ -1693,15 +1930,18 @@
         ],
         'ex-c2': [
           { label: '🎬 L10 奇幻旋律課文導讀', url: 'https://www.youtube.com/watch?v=NKeFt57SAuQ' },
+          { label: '📝 圈詞10 原檔', url: 'https://drive.google.com/file/d/19JizcqsuMgGJft19oqEo_2LC3RjocRmI/view' },
           { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
         ],
         'ex-c3': [
-          { label: '🎬 L11 兔子先生生字生詞', url: 'https://www.youtube.com/watch?v=qU_3gkplv7U' },
-          { label: '📖 教育部國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' }
+          { label: '📝 圈詞11 PDF', url: 'https://drive.google.com/file/d/1osMC2EoxQNTaMZGWbCsITp4UAyU11ZW3/view' },
+          { label: '✍️ 句子練習11 PDF', url: 'https://drive.google.com/file/d/1Mj-IgzxQSF-ULIWdi43xQPLowU7dr-cO/view' },
+          { label: '🎬 L11 兔子先生生字生詞', url: 'https://www.youtube.com/watch?v=qU_3gkplv7U' }
         ],
         'ex-c4': [
-          { label: '📚 學習吧 康軒四上國語', url: 'https://www.learnmode.net/course/567063/content' },
-          { label: '🎬 L12 許願椅課文導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%9B%9B%E4%B8%8A+%E5%9C%8B%E8%AA%9E+%E8%A8%B1%E9%A1%98%E6%A4%85' }
+          { label: '📝 圈詞12 PDF', url: 'https://drive.google.com/file/d/13cuqTDSpNRxzeTXgt4uxRT6cu8VtK0dw/view' },
+          { label: '✍️ 句子練習12 PDF', url: 'https://drive.google.com/file/d/1kR6uobZuvruy4S_fBi45ja9pQ-VTJdFX/view' },
+          { label: '🎬 L12 老鞋匠和小精靈導讀', url: 'https://www.youtube.com/results?search_query=%E5%BA%B7%E8%BB%92+%E5%9B%9B%E4%B8%8A+%E8%80%81%E9%9E%8B%E5%8C%A0%E5%92%8C%E5%B0%8F%E7%B2%BE%E9%9D%88' }
         ],
         'ex-c5': [
           { label: '📖 教育部國語辭典查字', url: 'https://dict.concised.moe.edu.tw/search.jsp' },
@@ -1714,10 +1954,13 @@
           { label: '⚡ 均一 翰林四上 U7 三角形與全等', url: 'https://www.junyiacademy.org/topics/h-m4a-c07' }
         ],
         'ex-m3': [
-          { label: '⚡ 均一 翰林四上 U8 兩步驟問題與併式', url: 'https://www.junyiacademy.org/topics/h-m4a-c08' }
+          { label: '⚡ 均一 翰林四上 U8 兩步驟問題與併式', url: 'https://www.junyiacademy.org/topics/h-m4a-c08' },
+          { label: '🧮 數八題1204 PDF', url: 'https://drive.google.com/file/d/1ud1pkgXIV5X4qK4o1kKxibxzklQqLsL6/view' }
         ],
         'ex-m4': [
-          { label: '⚡ 均一 翰林四上 U9 二位小數', url: 'https://www.junyiacademy.org/topics/h-m4a-c09' }
+          { label: '⚡ 均一 翰林四上 U9 二位小數', url: 'https://www.junyiacademy.org/topics/h-m4a-c09' },
+          { label: '🧮 數八題1211 PDF', url: 'https://drive.google.com/file/d/1Ba_vTFrGgL_cDgv9JDWLj9VTnY9xFemr/view' },
+          { label: '🧮 數八題1218 PDF', url: 'https://drive.google.com/file/d/1A-cUtzfCnwqWjLu859bOIzDCAuZyflBd/view' }
         ],
         'ex-m5': [
           { label: '⚡ 均一 翰林四上 U10 統計圖表', url: 'https://www.junyiacademy.org/topics/h-m4a-c10' }
@@ -1763,13 +2006,33 @@
 
       function getContactBookResourceLinks(title) {
         const t = String(title || '');
+        const wid = (typeof state !== 'undefined' && state && state.activeWeekId) ? state.activeWeekId : 'w15';
         const links = [];
-        if (/國乙|國習|國十|聽寫|句子|奇幻旋律/.test(t)) {
+        if (/國甲|國十一|兔子先生|東張西望|迫不及待/.test(t) || (wid === 'w15' && /國習|聽寫|句子/.test(t))) {
+          if (/句子/.test(t)) links.push({ label: '✍️ 句子練習11 PDF', url: 'https://drive.google.com/file/d/1Mj-IgzxQSF-ULIWdi43xQPLowU7dr-cO/view' });
+          else links.push({ label: '📝 圈詞11 PDF', url: 'https://drive.google.com/file/d/1osMC2EoxQNTaMZGWbCsITp4UAyU11ZW3/view' });
+          links.push({ label: '🎬 國十一導讀', url: 'https://www.youtube.com/watch?v=qU_3gkplv7U' });
+          links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
+        } else if (/國十二|老鞋匠|喜出望外|百思不解/.test(t) || (wid === 'w16' && /國乙|國習|聽寫|句子/.test(t))) {
+          if (/句子/.test(t)) links.push({ label: '✍️ 句子練習12 PDF', url: 'https://drive.google.com/file/d/1kR6uobZuvruy4S_fBi45ja9pQ-VTJdFX/view' });
+          else links.push({ label: '📝 圈詞12 PDF', url: 'https://drive.google.com/file/d/13cuqTDSpNRxzeTXgt4uxRT6cu8VtK0dw/view' });
+          links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
+        } else if (/國乙|國習|國十|聽寫|句子|奇幻旋律/.test(t)) {
           links.push({ label: '🎬 國十導讀', url: 'https://www.youtube.com/watch?v=NKeFt57SAuQ' });
           links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
         }
-        if (/數習|數八|併式|翰林數學/.test(t)) {
-          links.push({ label: '⚡ 均一 數學U8併式', url: 'https://www.junyiacademy.org/topics/h-m4a-c08' });
+        if (/1211/.test(t)) {
+          links.push({ label: '🧮 數八題1211 PDF', url: 'https://drive.google.com/file/d/1Ba_vTFrGgL_cDgv9JDWLj9VTnY9xFemr/view' });
+          links.push({ label: '⚡ 均一 數學U9小數', url: 'https://www.junyiacademy.org/topics/h-m4a-c09' });
+        } else if (/1218/.test(t)) {
+          links.push({ label: '🧮 數八題1218 PDF', url: 'https://drive.google.com/file/d/1A-cUtzfCnwqWjLu859bOIzDCAuZyflBd/view' });
+          links.push({ label: '⚡ 均一 數學U9小數', url: 'https://www.junyiacademy.org/topics/h-m4a-c09' });
+        } else if (/數習|數八|併式|小數|翰林數學/.test(t)) {
+          if (wid === 'w15' || wid === 'w16' || /小數|U9/.test(t)) {
+            links.push({ label: '⚡ 均一 數學U9二位小數', url: 'https://www.junyiacademy.org/topics/h-m4a-c09' });
+          } else {
+            links.push({ label: '⚡ 均一 數學U8併式', url: 'https://www.junyiacademy.org/topics/h-m4a-c08' });
+          }
         }
         if (/自然/.test(t)) {
           links.push({ label: '🔬 均一 中年級自然', url: 'https://www.junyiacademy.org/topics/ns-ele-mid' });
@@ -1982,6 +2245,41 @@
           options: ['Yes, please!', 'Yes, it is.', 'No, I am not.', 'They are pizzas.'], answerIdx: 0,
           explain: '禮貌接受別人的食物邀請時，最標準的回答是 "Yes, please!"！',
           linkLabel: '🗣️ 酷英網 Cool English', linkUrl: 'https://www.coolenglish.edu.tw/'
+        },
+        {
+          id: 'hq-m6', subject: '數學｜數八題 1211（U9 小數化聚）',
+          q: '10.26 等於幾個 0.01？（提示：1 = 100 個 0.01）',
+          options: ['126 個', '1026 個', '102.6 個', '10026 個'], answerIdx: 1,
+          explain: '10 是 1000 個 0.01，再加上 26 個 0.01，合起來就是 1026 個 0.01！',
+          linkLabel: '🧮 數八題1211 原檔', linkUrl: 'https://drive.google.com/file/d/1Ba_vTFrGgL_cDgv9JDWLj9VTnY9xFemr/view'
+        },
+        {
+          id: 'hq-m7', subject: '數學｜數八題 1211（小數四則混合）',
+          q: '算式 4.25 - 2 × (0.27 + 0.73) 的正確答案是多少？（先算括號再先乘除後加減！）',
+          options: ['3.25', '1.25', '2.25', '2.75'], answerIdx: 2,
+          explain: '先算括號 0.27 + 0.73 = 1，再算 2 × 1 = 2，最後 4.25 - 2 = 2.25！',
+          linkLabel: '⚡ 均一 數學 U9 二位小數', linkUrl: 'https://www.junyiacademy.org/topics/h-m4a-c09'
+        },
+        {
+          id: 'hq-m8', subject: '數學｜數八題 1218（二位小數退位減法）',
+          q: '計算 300 - 7.06 等於多少？（記得把 300 寫成 300.00 再直式退位！）',
+          options: ['292.94', '293.04', '293.94', '292.04'], answerIdx: 0,
+          explain: '300.00 - 7.06：0.00 借位變 1.00 - 0.06 = 0.94，299 - 7 = 292，合計 292.94！',
+          linkLabel: '🧮 數八題1218 原檔', linkUrl: 'https://drive.google.com/file/d/1A-cUtzfCnwqWjLu859bOIzDCAuZyflBd/view'
+        },
+        {
+          id: 'hq-c3', subject: '國語｜康軒四上 L11《兔子先生等等我》',
+          q: '形容心情急迫得一秒鐘都不能再等待，應該用第 15 週句子練習 11 的哪一個成語？',
+          options: ['東張西望', '半信半疑', '迫不及待', '不由自主'], answerIdx: 2,
+          explain: '「迫不及待」就是急迫得等不及了！例如：梓宸迫不及待想開新寶可夢卡包！',
+          linkLabel: '✍️ 句子練習11 PDF', linkUrl: 'https://drive.google.com/file/d/1Mj-IgzxQSF-ULIWdi43xQPLowU7dr-cO/view'
+        },
+        {
+          id: 'hq-c4', subject: '國語｜康軒四上 L12《老鞋匠和小精靈》',
+          q: '老鞋匠早上醒來看到桌上突然擺滿做好的精緻皮鞋，遇到出乎意料的好事非常高興，最適合用第 16 週哪一個成語？',
+          options: ['百思不解', '喜出望外', '遠近知名', '手舞足蹈'], answerIdx: 1,
+          explain: '「喜出望外」形容因遇到意想不到的好事情而特別高興！',
+          linkLabel: '✍️ 句子練習12 PDF', linkUrl: 'https://drive.google.com/file/d/1kR6uobZuvruy4S_fBi45ja9pQ-VTJdFX/view'
         }
       ];
 
@@ -2000,6 +2298,8 @@
       }
 
       function createDefaultState() {
+        const defaultWeekId = getDefaultWeekIdForToday();
+        const cbWeeks = createContactBookWeeks();
         return {
           trainerName: '梓宸訓練家',
           partnerId: 'electric',
@@ -2010,6 +2310,7 @@
           selectedDay: String(new Date().getDay()),
           activeDate: getTodayISO(),
           settledDate: '',
+          activeWeekId: defaultWeekId,
           walletPoints: 120,
           dailyRecords: createEmptyDailyRecords(),
           weeklySettledScore: 0,
@@ -2024,7 +2325,8 @@
             { id: 's-4', from: 't-vsolo', to: 't-vorch', label: '週六個練→週二團練＆全國賽' },
             { id: 's-5', from: 't-gear',  to: 't-bring', label: '裝備歸位→不會漏帶' }
           ],
-          contactBook: createContactBook(),
+          contactBookWeeks: cbWeeks,
+          contactBook: cbWeeks[defaultWeekId],
           examRoadmap: createExamRoadmap(),
           milestones: {
             violinStage: 2,
@@ -2266,6 +2568,47 @@
         if (typeof targetState.defense.victoriesCount !== 'number') targetState.defense.victoriesCount = 0;
       }
 
+      function ensureContactBookWeeksShape(targetState) {
+        if (!targetState) return;
+        const freshWeeks = createContactBookWeeks();
+        const hadWeeks = targetState.contactBookWeeks && typeof targetState.contactBookWeeks === 'object' && targetState.contactBookWeeks.w15 && targetState.contactBookWeeks.w16;
+        if (!targetState.contactBookWeeks || typeof targetState.contactBookWeeks !== 'object') {
+          targetState.contactBookWeeks = freshWeeks;
+        } else {
+          ['w14', 'w15', 'w16'].forEach(wid => {
+            if (!targetState.contactBookWeeks[wid] || !targetState.contactBookWeeks[wid]['1']) {
+              targetState.contactBookWeeks[wid] = freshWeeks[wid];
+            }
+          });
+        }
+        if (
+          targetState.contactBook &&
+          targetState.contactBook['1'] &&
+          String(targetState.contactBook['1'].dateLabel || '').includes('11/30') &&
+          targetState.contactBook !== targetState.contactBookWeeks.w14
+        ) {
+          targetState.contactBookWeeks.w14 = targetState.contactBook;
+        }
+        if (!hadWeeks || !WEEK_META[targetState.activeWeekId]) {
+          targetState.activeWeekId = getDefaultWeekIdForToday();
+        }
+        targetState.contactBook = targetState.contactBookWeeks[targetState.activeWeekId];
+      }
+
+      function switchActiveWeek(weekId) {
+        if (!WEEK_META[weekId]) return;
+        ensureContactBookWeeksShape(state);
+        state.activeWeekId = weekId;
+        state.contactBook = state.contactBookWeeks[weekId];
+        saveState(canEdit());
+        updateHUD(false);
+        updateHintBanner();
+        if (selectedNodeId) renderInspector();
+        if (state.viewMode === 'planner') renderPlannerView();
+        if (state.viewMode === 'list') renderListView();
+        showToast(`📆 已切換至【${WEEK_META[weekId].shortLabel}】聯絡簿＆作業！`);
+      }
+
       function migrateLegacyDefaults(targetState, baseState) {
         if (!targetState || !Array.isArray(targetState.nodes)) return;
         const upgrades = {
@@ -2327,6 +2670,22 @@
             }
           });
         }
+        // Upgrade Weeks 15-16 exam roadmap titles while preserving mastery level
+        if (Array.isArray(targetState.examRoadmap) && Array.isArray(baseState.examRoadmap)) {
+          const defUnitMap = new Map();
+          baseState.examRoadmap.forEach(sub => (sub.units || []).forEach(u => defUnitMap.set(u.id, u)));
+          const examUpgradeIds = new Set(['ex-c2', 'ex-c3', 'ex-c4', 'ex-m4']);
+          targetState.examRoadmap.forEach(sub => {
+            (sub.units || []).forEach(u => {
+              if (examUpgradeIds.has(u.id) && defUnitMap.has(u.id)) {
+                const du = defUnitMap.get(u.id);
+                u.name = du.name;
+                u.week = du.week;
+              }
+            });
+          });
+        }
+        ensureContactBookWeeksShape(targetState);
         ensureDefenseShape(targetState);
         ensureProgressionShape(targetState);
         ensureDailyRecordsShape(targetState);
@@ -2469,7 +2828,7 @@
 
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
-        'activeDate', 'settledDate', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
+        'activeDate', 'settledDate', 'activeWeekId', 'contactBookWeeks', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
       ];
@@ -2981,9 +3340,14 @@
           wheelBtn.style.background = spins > 0 ? 'rgba(250,204,21,0.28)' : 'rgba(250,204,21,0.12)';
         }
 
-        // Highlight active day pill
+        // Highlight active day pill & sync dates for selected week (w14 / w15 / w16)
+        const weekMeta = WEEK_META[state.activeWeekId || 'w15'] || WEEK_META.w15;
         document.querySelectorAll('.day-pill').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.day === state.selectedDay);
+          const dk = btn.dataset.day;
+          if (weekMeta.dayPills && weekMeta.dayPills[dk]) {
+            btn.textContent = weekMeta.dayPills[dk];
+          }
+          btn.classList.toggle('active', dk === state.selectedDay);
         });
 
         // Countdown to Jan 8
@@ -4877,6 +5241,22 @@
           </div>
 
           <div class="section-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid rgba(148,163,184,0.18);">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <span style="font-size:12.5px; font-weight:900; color:#facc15;">📆 切換聯絡簿週次：</span>
+                ${['w15', 'w16', 'w14'].map(wid => {
+                  const wm = WEEK_META[wid];
+                  const active = (state.activeWeekId || 'w15') === wid;
+                  return `<button type="button" data-switch-week="${wid}" style="
+                    padding:6px 11px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer;
+                    border:2px solid ${active ? '#facc15' : 'rgba(148,163,184,0.32)'};
+                    background:${active ? 'rgba(250,204,21,0.22)' : 'rgba(15,23,42,0.65)'};
+                    color:${active ? '#fef08a' : '#cbd5e1'};
+                  ">${active ? '★ ' : ''}${wm.shortLabel}</button>`;
+                }).join('')}
+              </div>
+              <a class="resource-link" href="${(WEEK_HOMEWORK_PACKS[state.activeWeekId || 'w15'] || WEEK_HOMEWORK_PACKS.w15).contactBookPdfUrl}" target="_blank" rel="noopener noreferrer">📄 開啟老師聯絡簿原檔 PDF ↗</a>
+            </div>
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
                 <h2 style="margin:0; font-size:18px; font-weight:800;">📓 ${cb.dateLabel} 聯絡簿三部曲防漏網</h2>
@@ -4888,11 +5268,74 @@
                 <button id="btnSummonHwEnemy" class="danger-btn" style="min-height:36px; font-size:12.5px;" title="如果今天有學校作業沒交，點此立刻召喚敵人攻擊學業星球！">🚨 作業缺交・召喚敵人</button>
               </div>
             </div>
+            ${cb.alert ? `
+              <div style="padding:10px 13px; border-radius:11px; background:rgba(239,68,68,0.18); border:1.5px solid rgba(248,113,113,0.65); color:#fecaca; font-size:13.5px; font-weight:900;">
+                🚨 聯絡簿紅字重要提醒：${cb.alert}
+              </div>
+            ` : ''}
             <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">
               💡 勾選下方的「帶回家 / 寫完 / 裝包繳交」會<strong>即時同步連動神經網路的學業主線星球</strong>與今日分數！
             </div>
             <div style="display:flex; flex-direction:column; gap:10px;">${cbRows}</div>
           </div>
+
+          ${(() => {
+            const pack = WEEK_HOMEWORK_PACKS[state.activeWeekId || 'w15'];
+            if (!pack) return '';
+            const pdfLinksHtml = (pack.pdfLinks || []).map(l =>
+              `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`
+            ).join('');
+            const vocabHtml = (pack.vocabList || []).map((v, idx) =>
+              `<span style="padding:4px 9px; border-radius:8px; font-size:12.5px; font-weight:800; background:rgba(250,204,21,0.14); border:1px solid rgba(250,204,21,0.34); color:#fef08a;">${idx + 1}. ${v}</span>`
+            ).join('');
+            const sentencesHtml = (pack.sentences || []).map((s, idx) =>
+              `<div style="padding:7px 10px; border-radius:9px; background:rgba(15,23,42,0.62); border:1px solid rgba(56,189,248,0.24); font-size:13px; font-weight:700; color:#e2e8f0;">${['一','二','三','四','五'][idx] || (idx+1)}、${s}</div>`
+            ).join('');
+            const mathHtml = (pack.math8 || []).map((mq, idx) =>
+              `<div style="padding:8px 10px; border-radius:9px; background:rgba(15,23,42,0.68); border:1px solid rgba(168,85,247,0.28); font-size:12.5px; line-height:1.45; color:#f1f5f9;">
+                <strong style="color:#c084fc;">(${idx + 1})</strong> ${mq.q}
+              </div>`
+            ).join('');
+            const mathAnsHtml = (pack.math8 || []).map((mq, idx) =>
+              `<span style="padding:3px 9px; border-radius:8px; font-size:12px; font-weight:800; background:rgba(34,197,94,0.16); border:1px solid rgba(74,222,128,0.34); color:#86efac;">(${idx + 1}) ${mq.a}</span>`
+            ).join('');
+            return `
+              <div class="section-card" style="border-color:rgba(250,204,21,0.38); background:linear-gradient(135deg, rgba(250,204,21,0.08), rgba(14,27,52,0.96));">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+                  <div>
+                    <h2 style="margin:0; font-size:17.5px; font-weight:900; color:#fde047;">📚 ${pack.title}</h2>
+                    <div style="font-size:12.5px; color:#cbd5e1; margin-top:2px;">${pack.subtitle}</div>
+                  </div>
+                  <div class="resource-link-row" style="margin-top:0;">${pdfLinksHtml}</div>
+                </div>
+
+                ${pack.vocabList && pack.vocabList.length ? `
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div style="font-size:13.5px; font-weight:900; color:#fde047;">📝 ${pack.vocabTitle}（共 ${pack.vocabList.length} 個・週五聽寫必考！）</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">${vocabHtml}</div>
+                  </div>
+                ` : ''}
+
+                ${pack.sentences && pack.sentences.length ? `
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div style="font-size:13.5px; font-weight:900; color:#7dd3fc;">✍️ ${pack.sentenceTitle}</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:6px;">${sentencesHtml}</div>
+                  </div>
+                ` : ''}
+
+                ${pack.math8 && pack.math8.length ? `
+                  <div style="display:flex; flex-direction:column; gap:7px;">
+                    <div style="font-size:13.5px; font-weight:900; color:#d8b4fe;">🧮 ${pack.mathTitle}</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:7px;">${mathHtml}</div>
+                    <details style="margin-top:2px; padding:8px 10px; border-radius:10px; background:rgba(34,197,94,0.08); border:1px solid rgba(74,222,128,0.28);">
+                      <summary style="cursor:pointer; font-size:12.5px; font-weight:800; color:#86efac;">👁️ 爸媽核對解答區（點擊展開／收合 8 題驗算答案）</summary>
+                      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">${mathAnsHtml}</div>
+                    </details>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          })()}
 
           <div class="section-card" style="background:linear-gradient(135deg, rgba(239,68,68,0.12), rgba(14,27,52,0.95)); border-color:rgba(239,68,68,0.32);">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
@@ -6032,6 +6475,13 @@
       // Planner View Delegated Events
       document.getElementById('plannerContainer').addEventListener('click', (e) => {
         if (e.target.closest('a')) return;
+
+        const weekBtn = e.target.closest('[data-switch-week]');
+        if (weekBtn) {
+          switchActiveWeek(weekBtn.dataset.switchWeek);
+          playTone('click');
+          return;
+        }
 
         const giftedDayCard = e.target.closest('[data-gifted-day]');
         if (giftedDayCard) {
