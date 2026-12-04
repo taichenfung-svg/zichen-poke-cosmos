@@ -2333,7 +2333,7 @@
           settledDate: '',
           activeWeekId: defaultWeekId,
           w1516ResetDone_20261204: true,
-          rewardEconomyV2_20261204: true,
+          rewardEconomyV3_20261204: true,
           walletPoints: 120,
           weekProgressByWeek,
           dailyRecords: activeWp.dailyRecords,
@@ -2388,9 +2388,9 @@
             ]
           },
           rewards: [
-            { id: 'rw-1', icon: '🎮', title: 'Switch 自由對戰 30 分鐘', cost: 450, minLevel: 1, note: '需當日學業三部曲達成 80% 解鎖！（約每日穩定達成可換 1 次）' },
-            { id: 'rw-2', icon: '🃏', title: '寶可夢卡牌補充包 1 包', cost: 1400, minLevel: 1, note: '累積約半週達標，或整週搭配機台 3 局（共 3,000 幣）一起兌換！' },
-            { id: 'rw-3', icon: '🕹️', title: '假日打寶可夢機台 3 局', cost: 1600, minLevel: 2, note: 'Lv.2 道館挑戰者解鎖！一週累積滿 3,000 幣可換「卡包 1 包＋機台 3 局」！' },
+            { id: 'rw-1', icon: '🎮', title: 'Switch 自由對戰 30 分鐘', cost: 180, minLevel: 1, note: '需當日學業三部曲達成 80% 解鎖！' },
+            { id: 'rw-2', icon: '🃏', title: '寶可夢卡牌補充包 1 包', cost: 1200, minLevel: 1, note: '累積約半週達標，或整週搭配機台 3 局（共 2,800 幣）一起兌換！' },
+            { id: 'rw-3', icon: '🕹️', title: '假日打寶可夢機台 3 局', cost: 1600, minLevel: 2, note: 'Lv.2 道館挑戰者解鎖！一週累積滿 2,800 幣可換「卡包 1 包＋機台 3 局」！' },
             { id: 'rw-4', icon: '🧊', title: '新積木 / 競速魔方升級基金 $150', cost: 3500, minLevel: 3, note: 'Lv.3 精英訓練家解鎖！約累積 1～1.5 週換自己喜歡的裝備' },
             { id: 'rw-5', icon: '👑', title: '期末考前三名・傳說級大禮盒', cost: 9000, minLevel: 4, note: 'Lv.4 四天王解鎖！約累積 3 週＋1/8–1/9 期末考達成前三名解鎖！' },
             { id: 'rw-6', icon: '🍽️', title: '週末自選最愛晚餐餐廳／Switch 新遊戲基金', cost: 6000, minLevel: 5, note: 'Lv.5 地區聯盟冠軍專屬限定大獎！（約累積 2 週）' }
@@ -2843,7 +2843,7 @@
         }
         // Migrate Level-Gated rewards & apply balanced weekly economy (v2) cleanly
         if (Array.isArray(targetState.rewards) && Array.isArray(baseState.rewards)) {
-          const applyEconomyV2 = !targetState.rewardEconomyV2_20261204;
+          const applyEconomyV2 = !targetState.rewardEconomyV3_20261204;
           baseState.rewards.forEach(defR => {
             const existing = targetState.rewards.find(r => r.id === defR.id);
             if (existing) {
@@ -2858,7 +2858,7 @@
               targetState.rewards.push(Object.assign({}, defR));
             }
           });
-          if (applyEconomyV2) targetState.rewardEconomyV2_20261204 = true;
+          if (applyEconomyV2) targetState.rewardEconomyV3_20261204 = true;
         }
         // Upgrade Weeks 15-16 exam roadmap titles while preserving mastery level
         if (Array.isArray(targetState.examRoadmap) && Array.isArray(baseState.examRoadmap)) {
@@ -2891,7 +2891,7 @@
               const out = Object.assign(base, parsed);
               if (!parsed.weekProgressByWeek) out.weekProgressByWeek = null;
               if (!parsed.w1516ResetDone_20261204) out.w1516ResetDone_20261204 = false;
-              if (!parsed.rewardEconomyV2_20261204) out.rewardEconomyV2_20261204 = false;
+              if (!parsed.rewardEconomyV3_20261204) out.rewardEconomyV3_20261204 = false;
               out.milestones = Object.assign(base.milestones, parsed.milestones || {});
               migrateLegacyDefaults(out, base);
               return out;
@@ -3021,7 +3021,7 @@
 
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
-        'activeDate', 'settledDate', 'w1516ResetDone_20261204', 'rewardEconomyV2_20261204', 'weekProgressByWeek',
+        'activeDate', 'settledDate', 'w1516ResetDone_20261204', 'rewardEconomyV3_20261204', 'weekProgressByWeek',
         'contactBookWeeks', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
@@ -3080,8 +3080,8 @@
             state.w1516ResetDone_20261204 = false;
             needsCloudMigrationPush = true;
           }
-          if (!remoteData.rewardEconomyV2_20261204) {
-            state.rewardEconomyV2_20261204 = false;
+          if (!remoteData.rewardEconomyV3_20261204) {
+            state.rewardEconomyV3_20261204 = false;
             needsCloudMigrationPush = true;
           }
           state.milestones = Object.assign(base.milestones, state.milestones || {});
