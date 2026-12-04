@@ -925,7 +925,11 @@
     <!-- Weekday & Goal Countdown Strip -->
     <div class="day-strip">
       <div class="day-pills" id="dayPills">
-        <span style="font-size:12px; font-weight:800; color:var(--muted-foreground, #94a3b8); margin-right:2px;">切換日課表：</span>
+        <span style="font-size:12px; font-weight:800; color:#facc15; margin-right:2px;">週次：</span>
+        <button class="week-pill" data-switch-week="w14" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第14週</button>
+        <button class="week-pill" data-switch-week="w15" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第15週</button>
+        <button class="week-pill" data-switch-week="w16" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第16週</button>
+        <span style="color:rgba(148,163,184,0.35); margin:0 2px;">|</span>
         <button class="day-pill" data-day="1">11/30 週一 🎹</button>
         <button class="day-pill" data-day="2">12/01 週二 🎻團・🧠資</button>
         <button class="day-pill" data-day="3">12/02 週三 🌍英・🏊晚・🧠資</button>
@@ -1561,27 +1565,37 @@
 
       // Multi-Week Contact Book Metadata & Verified Homework PDF Packs (Weeks 14, 15, 16)
       const WEEK_META = {
+        w14: {
+          id: 'w14',
+          startISO: '2026-11-30',
+          shortLabel: '第14週 11/30–12/04（國十＋數U8）',
+          dayPills: { '1': '一 11/30', '2': '二 12/01', '3': '三 12/02', '4': '四 12/03', '5': '五 12/04', '6': '六 12/05', '0': '日 12/06' }
+        },
         w15: {
           id: 'w15',
+          startISO: '2026-12-07',
           shortLabel: '第15週 12/07–12/11（國十一＋數U9）',
           dayPills: { '1': '一 12/07', '2': '二 12/08', '3': '三 12/09', '4': '四 12/10', '5': '五 12/11', '6': '六 12/12', '0': '日 12/13' }
         },
         w16: {
           id: 'w16',
+          startISO: '2026-12-14',
           shortLabel: '第16週 12/14–12/18（國十二＋數U9）',
           dayPills: { '1': '一 12/14', '2': '二 12/15', '3': '三 12/16', '4': '四 12/17', '5': '五 12/18', '6': '六 12/19', '0': '日 12/20' }
-        },
-        w14: {
-          id: 'w14',
-          shortLabel: '第14週 11/30–12/04（國十＋數U8）',
-          dayPills: { '1': '一 11/30', '2': '二 12/01', '3': '三 12/02', '4': '四 12/03', '5': '五 12/04', '6': '六 12/05', '0': '日 12/06' }
         }
       };
 
       function getDefaultWeekIdForToday() {
         const today = getTodayISO();
         if (today >= '2026-12-14') return 'w16';
-        return 'w15';
+        if (today >= '2026-12-07') return 'w15';
+        return 'w14';
+      }
+
+      function isFutureWeek(weekId) {
+        const meta = WEEK_META[weekId];
+        if (!meta || !meta.startISO) return false;
+        return getTodayISO() < meta.startISO;
       }
 
       const WEEK_HOMEWORK_PACKS = {
@@ -1714,16 +1728,16 @@
               dateLabel: '12/12 星期六（🎻 弦樂個練・週末強化探索日）',
               focus: '小提琴個別課衝刺全國賽＆第一部首席＋複習國十一與小數化聚錯題',
               items: [
-                { id: 'w15-6-1', title: '檢查第15週所有作業訂正完畢並放回書包', brought: true, done: false, packed: false },
-                { id: 'w15-6-2', title: '南一自然（光和能源）／康軒社會／HWG3 英語期末單元複習 20 分鐘', brought: true, done: false, packed: false }
+                { id: 'w15-6-1', title: '檢查第15週所有作業訂正完畢並放回書包', brought: false, done: false, packed: false },
+                { id: 'w15-6-2', title: '南一自然（光和能源）／康軒社會／HWG3 英語期末單元複習 20 分鐘', brought: false, done: false, packed: false }
               ]
             },
             '0': {
               dateLabel: '12/13 星期日（🏆 週結算領獎・準備第16週書包）',
               focus: '跟爸媽結算第15週聯盟幣換大獎＋整理週一書包與鋼琴譜',
               items: [
-                { id: 'w15-0-1', title: '對照課表整理 12/14 週一書包、鉛筆盒與鋼琴譜', brought: true, done: false, packed: false },
-                { id: 'w15-0-2', title: '預習國十二《老鞋匠和小精靈》＋數八題 1211 錯題訂正', brought: true, done: false, packed: false }
+                { id: 'w15-0-1', title: '對照課表整理 12/14 週一書包、鉛筆盒與鋼琴譜', brought: false, done: false, packed: false },
+                { id: 'w15-0-2', title: '預習國十二《老鞋匠和小精靈》＋數八題 1211 錯題訂正', brought: false, done: false, packed: false }
               ]
             }
           },
@@ -1780,16 +1794,16 @@
               dateLabel: '12/19 星期六（🎻 弦樂個練・期末倒數 3 週強化日）',
               focus: '小提琴個別課＋國語 L7–L12 錯字總檢核＋自然電路／社會節慶預習',
               items: [
-                { id: 'w16-6-1', title: '檢查第16週所有作業訂正完畢並放回書包', brought: true, done: false, packed: false },
-                { id: 'w16-6-2', title: '南一自然（電路好好玩）／康軒社會（家鄉作息與節慶）／HWG3 U4 複習 20 分鐘', brought: true, done: false, packed: false }
+                { id: 'w16-6-1', title: '檢查第16週所有作業訂正完畢並放回書包', brought: false, done: false, packed: false },
+                { id: 'w16-6-2', title: '南一自然（電路好好玩）／康軒社會（家鄉作息與節慶）／HWG3 U4 複習 20 分鐘', brought: false, done: false, packed: false }
               ]
             },
             '0': {
               dateLabel: '12/20 星期日（🏆 週結算領獎・準備下週書包）',
               focus: '跟爸媽結算第16週聯盟幣換大獎＋整理週一書包與鋼琴譜',
               items: [
-                { id: 'w16-0-1', title: '對照課表整理週一書包、鉛筆盒與鋼琴譜', brought: true, done: false, packed: false },
-                { id: 'w16-0-2', title: '翰林數學 U9 小數錯題驗算複習 10 題', brought: true, done: false, packed: false }
+                { id: 'w16-0-1', title: '對照課表整理週一書包、鉛筆盒與鋼琴譜', brought: false, done: false, packed: false },
+                { id: 'w16-0-2', title: '翰林數學 U9 小數錯題驗算複習 10 題', brought: false, done: false, packed: false }
               ]
             }
           },
@@ -2300,6 +2314,12 @@
       function createDefaultState() {
         const defaultWeekId = getDefaultWeekIdForToday();
         const cbWeeks = createContactBookWeeks();
+        const weekProgressByWeek = {
+          w14: createEmptyWeekProgress(),
+          w15: createEmptyWeekProgress(),
+          w16: createEmptyWeekProgress()
+        };
+        const activeWp = weekProgressByWeek[defaultWeekId];
         return {
           trainerName: '梓宸訓練家',
           partnerId: 'electric',
@@ -2311,12 +2331,14 @@
           activeDate: getTodayISO(),
           settledDate: '',
           activeWeekId: defaultWeekId,
+          w1516ResetDone_20261204: true,
           walletPoints: 120,
-          dailyRecords: createEmptyDailyRecords(),
-          weeklySettledScore: 0,
+          weekProgressByWeek,
+          dailyRecords: activeWp.dailyRecords,
+          weeklySettledScore: activeWp.weeklySettledScore,
           weeklyHistory: [],
-          weeklyScores: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 },
-          settledDays: {},
+          weeklyScores: activeWp.weeklyScores,
+          settledDays: activeWp.settledDays,
           nodes: createDefaultNodes(),
           synapses: [
             { id: 's-1', from: 't-bring', to: 't-do',    label: '帶回→寫完不拖延' },
@@ -2568,10 +2590,111 @@
         if (typeof targetState.defense.victoriesCount !== 'number') targetState.defense.victoriesCount = 0;
       }
 
+      function createEmptyWeekProgress() {
+        return {
+          dailyRecords: createEmptyDailyRecords(),
+          weeklyNodeProgress: {},
+          weeklyScores: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 },
+          settledDays: {},
+          weeklySettledScore: 0,
+          trackRunsThisWeek: 0
+        };
+      }
+
+      function normalizeWeekProgressBucket(wp) {
+        const empty = createEmptyWeekProgress();
+        if (!wp || typeof wp !== 'object') return empty;
+        const out = {
+          dailyRecords: (wp.dailyRecords && typeof wp.dailyRecords === 'object') ? wp.dailyRecords : createEmptyDailyRecords(),
+          weeklyNodeProgress: (wp.weeklyNodeProgress && typeof wp.weeklyNodeProgress === 'object') ? wp.weeklyNodeProgress : {},
+          weeklyScores: Object.assign({ '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 }, wp.weeklyScores || {}),
+          settledDays: (wp.settledDays && typeof wp.settledDays === 'object') ? wp.settledDays : {},
+          weeklySettledScore: (typeof wp.weeklySettledScore === 'number' && !isNaN(wp.weeklySettledScore)) ? wp.weeklySettledScore : 0,
+          trackRunsThisWeek: (typeof wp.trackRunsThisWeek === 'number' && !isNaN(wp.trackRunsThisWeek)) ? wp.trackRunsThisWeek : 0
+        };
+        ['0', '1', '2', '3', '4', '5', '6'].forEach(k => {
+          if (!out.dailyRecords[k] || typeof out.dailyRecords[k] !== 'object') {
+            out.dailyRecords[k] = { nodes: {}, chores: {}, nutrition: {} };
+          }
+          if (!out.dailyRecords[k].nodes || typeof out.dailyRecords[k].nodes !== 'object') out.dailyRecords[k].nodes = {};
+          if (!out.dailyRecords[k].chores || typeof out.dailyRecords[k].chores !== 'object') out.dailyRecords[k].chores = {};
+          if (!out.dailyRecords[k].nutrition || typeof out.dailyRecords[k].nutrition !== 'object') out.dailyRecords[k].nutrition = {};
+        });
+        return out;
+      }
+
+      function resetContactBookWeekToZero(cbWeek) {
+        if (!cbWeek || typeof cbWeek !== 'object') return;
+        Object.values(cbWeek).forEach(dayObj => {
+          (dayObj && Array.isArray(dayObj.items) ? dayObj.items : []).forEach(it => {
+            it.brought = false;
+            it.done = false;
+            it.packed = false;
+          });
+        });
+      }
+
+      function snapshotActiveWeekToStore(weekId, targetState) {
+        if (!targetState || !WEEK_META[weekId]) return;
+        if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
+          targetState.weekProgressByWeek = {
+            w14: createEmptyWeekProgress(),
+            w15: createEmptyWeekProgress(),
+            w16: createEmptyWeekProgress()
+          };
+        }
+        const wp = normalizeWeekProgressBucket(targetState.weekProgressByWeek[weekId]);
+        wp.dailyRecords = targetState.dailyRecords || createEmptyDailyRecords();
+        wp.weeklyScores = targetState.weeklyScores || { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '0': 0 };
+        wp.settledDays = targetState.settledDays || {};
+        wp.weeklySettledScore = Number(targetState.weeklySettledScore || 0);
+        wp.trackRunsThisWeek = Number(targetState.milestones?.trackRunsThisWeek || 0);
+        wp.weeklyNodeProgress = {};
+        (targetState.nodes || []).forEach(n => {
+          if (n.kind === 'task' && isWeeklyCourseNode(n)) {
+            wp.weeklyNodeProgress[n.id] = Number(n.progress || 0);
+          }
+        });
+        targetState.weekProgressByWeek[weekId] = wp;
+      }
+
+      function loadWeekFromStoreIntoActiveView(weekId, targetState) {
+        if (!targetState || !WEEK_META[weekId]) return;
+        if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
+          targetState.weekProgressByWeek = {
+            w14: createEmptyWeekProgress(),
+            w15: createEmptyWeekProgress(),
+            w16: createEmptyWeekProgress()
+          };
+        }
+        const wp = normalizeWeekProgressBucket(targetState.weekProgressByWeek[weekId]);
+        targetState.weekProgressByWeek[weekId] = wp;
+        targetState.activeWeekId = weekId;
+        targetState.contactBook = targetState.contactBookWeeks[weekId];
+        targetState.dailyRecords = wp.dailyRecords;
+        targetState.weeklyScores = wp.weeklyScores;
+        targetState.settledDays = wp.settledDays;
+        targetState.weeklySettledScore = wp.weeklySettledScore;
+        if (targetState.milestones) {
+          targetState.milestones.trackRunsThisWeek = wp.trackRunsThisWeek;
+        }
+        const dk = targetState.selectedDay || String(new Date().getDay());
+        const rec = wp.dailyRecords[dk] || { nodes: {}, chores: {}, nutrition: {} };
+        (targetState.nodes || []).forEach(n => {
+          if (n.kind !== 'task') return;
+          if (isWeeklyCourseNode(n)) {
+            n.progress = Number(wp.weeklyNodeProgress[n.id] || 0);
+          } else {
+            n.progress = Number(rec.nodes[n.id] || 0);
+          }
+        });
+        (targetState.milestones?.dailyChores || []).forEach(c => { c.done = Boolean(rec.chores[c.id]); });
+        (targetState.milestones?.dailyNutrition || []).forEach(nu => { nu.done = Boolean(rec.nutrition[nu.id]); });
+      }
+
       function ensureContactBookWeeksShape(targetState) {
         if (!targetState) return;
         const freshWeeks = createContactBookWeeks();
-        const hadWeeks = targetState.contactBookWeeks && typeof targetState.contactBookWeeks === 'object' && targetState.contactBookWeeks.w15 && targetState.contactBookWeeks.w16;
         if (!targetState.contactBookWeeks || typeof targetState.contactBookWeeks !== 'object') {
           targetState.contactBookWeeks = freshWeeks;
         } else {
@@ -2589,24 +2712,61 @@
         ) {
           targetState.contactBookWeeks.w14 = targetState.contactBook;
         }
-        if (!hadWeeks || !WEEK_META[targetState.activeWeekId]) {
+
+        if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
+          targetState.weekProgressByWeek = {
+            w14: createEmptyWeekProgress(),
+            w15: createEmptyWeekProgress(),
+            w16: createEmptyWeekProgress()
+          };
+        } else {
+          ['w14', 'w15', 'w16'].forEach(wid => {
+            targetState.weekProgressByWeek[wid] = normalizeWeekProgressBucket(targetState.weekProgressByWeek[wid]);
+          });
+        }
+
+        // One-time 2026-12-04 migration: preserve all existing real progress in w14, and reset w15 & w16 to 0% (not started yet!)
+        if (!targetState.w1516ResetDone_20261204) {
+          ensureDailyRecordsShape(targetState);
+          snapshotActiveWeekToStore('w14', targetState);
+          targetState.weekProgressByWeek.w15 = createEmptyWeekProgress();
+          targetState.weekProgressByWeek.w16 = createEmptyWeekProgress();
+          resetContactBookWeekToZero(targetState.contactBookWeeks.w15);
+          resetContactBookWeekToZero(targetState.contactBookWeeks.w16);
+          if (Array.isArray(targetState.examRoadmap)) {
+            const resetUnitIds = new Set(['ex-c3', 'ex-c4', 'ex-m4']);
+            targetState.examRoadmap.forEach(sub => {
+              (sub.units || []).forEach(u => {
+                if (resetUnitIds.has(u.id)) u.level = 0;
+              });
+            });
+          }
+          targetState.activeWeekId = getDefaultWeekIdForToday();
+          targetState.w1516ResetDone_20261204 = true;
+          loadWeekFromStoreIntoActiveView(targetState.activeWeekId, targetState);
+          return;
+        }
+
+        if (!WEEK_META[targetState.activeWeekId]) {
           targetState.activeWeekId = getDefaultWeekIdForToday();
         }
-        targetState.contactBook = targetState.contactBookWeeks[targetState.activeWeekId];
+        loadWeekFromStoreIntoActiveView(targetState.activeWeekId, targetState);
       }
 
       function switchActiveWeek(weekId) {
         if (!WEEK_META[weekId]) return;
-        ensureContactBookWeeksShape(state);
-        state.activeWeekId = weekId;
-        state.contactBook = state.contactBookWeeks[weekId];
+        snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
+        loadWeekFromStoreIntoActiveView(weekId, state);
         saveState(canEdit());
         updateHUD(false);
         updateHintBanner();
         if (selectedNodeId) renderInspector();
         if (state.viewMode === 'planner') renderPlannerView();
+        if (state.viewMode === 'rewards') renderRewardsView();
         if (state.viewMode === 'list') renderListView();
-        showToast(`📆 已切換至【${WEEK_META[weekId].shortLabel}】聯絡簿＆作業！`);
+        const futureTag = isFutureWeek(weekId) ? '（尚未開始，進度為 0%）' : '';
+        showToast(`📆 已切換至【${WEEK_META[weekId].shortLabel}】${futureTag}`);
       }
 
       function migrateLegacyDefaults(targetState, baseState) {
@@ -2685,10 +2845,10 @@
             });
           });
         }
-        ensureContactBookWeeksShape(targetState);
         ensureDefenseShape(targetState);
         ensureProgressionShape(targetState);
         ensureDailyRecordsShape(targetState);
+        ensureContactBookWeeksShape(targetState);
       }
 
       function loadState() {
@@ -2699,6 +2859,8 @@
             if (parsed && Array.isArray(parsed.nodes)) {
               const base = createDefaultState();
               const out = Object.assign(base, parsed);
+              if (!parsed.weekProgressByWeek) out.weekProgressByWeek = null;
+              if (!parsed.w1516ResetDone_20261204) out.w1516ResetDone_20261204 = false;
               out.milestones = Object.assign(base.milestones, parsed.milestones || {});
               migrateLegacyDefaults(out, base);
               return out;
@@ -2828,13 +2990,15 @@
 
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
-        'activeDate', 'settledDate', 'activeWeekId', 'contactBookWeeks', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
+        'activeDate', 'settledDate', 'activeWeekId', 'w1516ResetDone_20261204', 'weekProgressByWeek',
+        'contactBookWeeks', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
       ];
 
       function buildCloudPayload() {
         snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
         const payload = { _lastWriter: deviceClientId, _clientTs: Date.now() };
         SHARED_STATE_KEYS.forEach(k => { payload[k] = state[k]; });
         return payload;
@@ -2871,12 +3035,18 @@
         if (!remoteData || !Array.isArray(remoteData.nodes)) return;
         if (remoteData._lastWriter === deviceClientId && updatedAt && updatedAt === lastCloudUpdatedAt) return;
 
+        let needsCloudMigrationPush = false;
         isApplyingRemote = true;
         try {
           const base = createDefaultState();
           SHARED_STATE_KEYS.forEach(k => {
             if (remoteData[k] !== undefined) state[k] = remoteData[k];
           });
+          if (!remoteData.weekProgressByWeek) state.weekProgressByWeek = null;
+          if (!remoteData.w1516ResetDone_20261204) {
+            state.w1516ResetDone_20261204 = false;
+            needsCloudMigrationPush = true;
+          }
           state.milestones = Object.assign(base.milestones, state.milestones || {});
           migrateLegacyDefaults(state, base);
           loadDayRecordIntoActiveView(state.selectedDay);
@@ -2901,6 +3071,10 @@
           }
         } finally {
           isApplyingRemote = false;
+        }
+
+        if (needsCloudMigrationPush && canEdit()) {
+          scheduleCloudPush(false);
         }
 
         if (checkDailyRollover(true)) {
@@ -3106,6 +3280,7 @@
 
       function saveState(syncToCloud = true) {
         snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {}
@@ -3340,8 +3515,18 @@
           wheelBtn.style.background = spins > 0 ? 'rgba(250,204,21,0.28)' : 'rgba(250,204,21,0.12)';
         }
 
-        // Highlight active day pill & sync dates for selected week (w14 / w15 / w16)
-        const weekMeta = WEEK_META[state.activeWeekId || 'w15'] || WEEK_META.w15;
+        // Highlight active week pill & day pill & sync dates for selected week (w14 / w15 / w16)
+        const curWid = state.activeWeekId || getDefaultWeekIdForToday();
+        const weekMeta = WEEK_META[curWid] || WEEK_META.w14;
+        document.querySelectorAll('.week-pill').forEach(btn => {
+          const wid = btn.dataset.switchWeek;
+          const active = wid === curWid;
+          const baseNum = wid === 'w14' ? '第14週' : wid === 'w15' ? '第15週' : '第16週';
+          btn.textContent = active ? `★ ${baseNum}${isFutureWeek(wid) ? ' (未開始)' : ''}` : baseNum;
+          btn.style.borderColor = active ? '#facc15' : 'rgba(148,163,184,0.35)';
+          btn.style.background = active ? 'rgba(250,204,21,0.24)' : 'rgba(15,23,42,0.65)';
+          btn.style.color = active ? '#fef08a' : '#cbd5e1';
+        });
         document.querySelectorAll('.day-pill').forEach(btn => {
           const dk = btn.dataset.day;
           if (weekMeta.dayPills && weekMeta.dayPills[dk]) {
@@ -5243,20 +5428,26 @@
           <div class="section-card">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid rgba(148,163,184,0.18);">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-                <span style="font-size:12.5px; font-weight:900; color:#facc15;">📆 切換聯絡簿週次：</span>
-                ${['w15', 'w16', 'w14'].map(wid => {
+                <span style="font-size:12.5px; font-weight:900; color:#facc15;">📆 切換週次：</span>
+                ${['w14', 'w15', 'w16'].map(wid => {
                   const wm = WEEK_META[wid];
-                  const active = (state.activeWeekId || 'w15') === wid;
+                  const active = (state.activeWeekId || getDefaultWeekIdForToday()) === wid;
+                  const futureTag = isFutureWeek(wid) ? '・未開始' : '';
                   return `<button type="button" data-switch-week="${wid}" style="
                     padding:6px 11px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer;
                     border:2px solid ${active ? '#facc15' : 'rgba(148,163,184,0.32)'};
                     background:${active ? 'rgba(250,204,21,0.22)' : 'rgba(15,23,42,0.65)'};
                     color:${active ? '#fef08a' : '#cbd5e1'};
-                  ">${active ? '★ ' : ''}${wm.shortLabel}</button>`;
+                  ">${active ? '★ ' : ''}${wm.shortLabel}${futureTag}</button>`;
                 }).join('')}
               </div>
-              <a class="resource-link" href="${(WEEK_HOMEWORK_PACKS[state.activeWeekId || 'w15'] || WEEK_HOMEWORK_PACKS.w15).contactBookPdfUrl}" target="_blank" rel="noopener noreferrer">📄 開啟老師聯絡簿原檔 PDF ↗</a>
+              <a class="resource-link" href="${(WEEK_HOMEWORK_PACKS[state.activeWeekId || getDefaultWeekIdForToday()] || WEEK_HOMEWORK_PACKS.w14).contactBookPdfUrl}" target="_blank" rel="noopener noreferrer">📄 開啟老師聯絡簿原檔 PDF ↗</a>
             </div>
+            ${isFutureWeek(state.activeWeekId || getDefaultWeekIdForToday()) ? `
+              <div style="padding:9px 12px; border-radius:11px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.45); color:#bae6fd; font-size:12.5px; font-weight:800;">
+                📅 本週（${WEEK_META[state.activeWeekId].startISO.slice(5).replace('-', '/')} 開始）尚未開始，所有任務與聯絡簿完成度皆已歸零（0%），與第 14 週進度完全分開計算！
+              </div>
+            ` : ''}
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
               <div>
                 <h2 style="margin:0; font-size:18px; font-weight:800;">📓 ${cb.dateLabel} 聯絡簿三部曲防漏網</h2>
@@ -5280,7 +5471,7 @@
           </div>
 
           ${(() => {
-            const pack = WEEK_HOMEWORK_PACKS[state.activeWeekId || 'w15'];
+            const pack = WEEK_HOMEWORK_PACKS[state.activeWeekId || getDefaultWeekIdForToday()];
             if (!pack) return '';
             const pdfLinksHtml = (pack.pdfLinks || []).map(l =>
               `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`
@@ -5806,9 +5997,16 @@
 
         // Preserve yesterday's completed daily tasks, chores & nutrition before advancing to today!
         snapshotCurrentDayToRecord(state.selectedDay);
+        snapshotActiveWeekToStore(state.activeWeekId, state);
         const newDayKey = String(new Date().getDay());
         state.activeDate = today;
-        loadDayRecordIntoActiveView(newDayKey);
+        const targetWeekId = getDefaultWeekIdForToday();
+        if (targetWeekId && targetWeekId !== state.activeWeekId) {
+          state.selectedDay = newDayKey;
+          loadWeekFromStoreIntoActiveView(targetWeekId, state);
+        } else {
+          loadDayRecordIntoActiveView(newDayKey);
+        }
 
         ensureProgressionShape(state);
         if (state.progression.doubleActiveDay && state.progression.doubleActiveDay < today) {
@@ -5957,6 +6155,12 @@
       });
 
       document.getElementById('dayPills').addEventListener('click', (e) => {
+        const weekBtn = e.target.closest('[data-switch-week]');
+        if (weekBtn) {
+          switchActiveWeek(weekBtn.dataset.switchWeek);
+          playTone('click');
+          return;
+        }
         const btn = e.target.closest('.day-pill');
         if (!btn) return;
         switchToDay(btn.dataset.day);
