@@ -1064,6 +1064,13 @@
           <textarea id="inspNote" class="textarea-input" rows="3"></textarea>
         </div>
 
+        <div id="inspSatelliteWrap" style="padding:9px 10px; border-radius:11px; background:rgba(168,85,247,0.1); border:1px solid rgba(192,132,252,0.32);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+            <span class="field-label" style="margin:0; color:#e9d5ff;">🛰️ 寶可夢小公仔衛星（點選派駐此星）</span>
+          </div>
+          <div id="inspSatelliteList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+
         <div id="inspSynapseWrap">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
             <span class="field-label" style="margin:0;">🧠 大腦神經突觸連線</span>
@@ -2333,7 +2340,7 @@
           settledDate: '',
           activeWeekId: defaultWeekId,
           w1516ResetDone_20261204: true,
-          rewardEconomyV3_20261204: true,
+          rewardEconomyV4_20261204: true,
           walletPoints: 120,
           weekProgressByWeek,
           dailyRecords: activeWp.dailyRecords,
@@ -2389,8 +2396,8 @@
           },
           rewards: [
             { id: 'rw-1', icon: '🎮', title: 'Switch 自由對戰 30 分鐘', cost: 180, minLevel: 1, note: '需當日學業三部曲達成 80% 解鎖！' },
-            { id: 'rw-2', icon: '🃏', title: '寶可夢卡牌補充包 1 包', cost: 1200, minLevel: 1, note: '累積約半週達標，或整週搭配機台 3 局（共 2,800 幣）一起兌換！' },
-            { id: 'rw-3', icon: '🕹️', title: '假日打寶可夢機台 3 局', cost: 1600, minLevel: 2, note: 'Lv.2 道館挑戰者解鎖！一週累積滿 2,800 幣可換「卡包 1 包＋機台 3 局」！' },
+            { id: 'rw-2', icon: '🃏', title: '寶可夢卡牌補充包 1 包', cost: 500, minLevel: 1, note: '週末憑 500 聯盟幣向爸媽兌換 1 包寶可夢卡牌！' },
+            { id: 'rw-3', icon: '🕹️', title: '假日打寶可夢機台 3 局', cost: 1600, minLevel: 2, note: 'Lv.2 道館挑戰者解鎖！一週累積滿 2,100 幣可換「卡包 1 包＋機台 3 局」！' },
             { id: 'rw-4', icon: '🧊', title: '新積木 / 競速魔方升級基金 $150', cost: 3500, minLevel: 3, note: 'Lv.3 精英訓練家解鎖！約累積 1～1.5 週換自己喜歡的裝備' },
             { id: 'rw-5', icon: '👑', title: '期末考前三名・傳說級大禮盒', cost: 9000, minLevel: 4, note: 'Lv.4 四天王解鎖！約累積 3 週＋1/8–1/9 期末考達成前三名解鎖！' },
             { id: 'rw-6', icon: '🍽️', title: '週末自選最愛晚餐餐廳／Switch 新遊戲基金', cost: 6000, minLevel: 5, note: 'Lv.5 地區聯盟冠軍專屬限定大獎！（約累積 2 週）' }
@@ -2527,6 +2534,211 @@
         { id: 'wp-chore',  label: '神秘免做家事券 1 次', short: '🎁 免家事券', color: '#22c55e', type: 'voucher' }
       ];
 
+      // === Level-Up Achievement Satellites (Lv.3, 6, 9, 12, 15, 18, 21, 24, 27...) ===
+      const SATELLITE_POKEMONS = [
+        { id: 'squirtle',   unlockLevel: 3,  name: '傑尼龜',   en: 'Squirtle',   color: '#38bdf8', glow: 'rgba(56,189,248,0.45)',  tag: '水系元氣小公仔',   defaultHost: 'hub-sport',  speed: 0.72 },
+        { id: 'bulbasaur',  unlockLevel: 6,  name: '妙蛙種子', en: 'Bulbasaur',  color: '#4ade80', glow: 'rgba(74,222,128,0.45)',  tag: '草系嫩芽小公仔',   defaultHost: 'hub-life',   speed: 0.65 },
+        { id: 'charmander', unlockLevel: 9,  name: '小火龍',   en: 'Charmander', color: '#fb923c', glow: 'rgba(251,146,60,0.48)',  tag: '火系焰尾小公仔',   defaultHost: 'hub-music',  speed: 0.78 },
+        { id: 'pikachu',    unlockLevel: 12, name: '皮卡丘',   en: 'Pikachu',    color: '#facc15', glow: 'rgba(250,204,21,0.52)',  tag: '電系王牌小公仔',   defaultHost: 'hub-school', speed: 0.86 },
+        { id: 'mew',        unlockLevel: 15, name: '夢幻',     en: 'Mew',        color: '#f472b6', glow: 'rgba(244,114,182,0.55)', tag: '幻之超能小公仔',   defaultHost: 'core',       speed: 0.92 },
+        { id: 'mewtwo',     unlockLevel: 18, name: '超夢',     en: 'Mewtwo',     color: '#c084fc', glow: 'rgba(192,132,252,0.58)', tag: '傳說念力王者公仔', defaultHost: 'core',       speed: 0.68 },
+        { id: 'psyduck',    unlockLevel: 21, name: '可達鴨',   en: 'Psyduck',    color: '#fde047', glow: 'rgba(253,224,71,0.48)',  tag: '彩蛋念力小公仔',   defaultHost: 'hub-lang',   speed: 0.62 },
+        { id: 'meowth',     unlockLevel: 24, name: '喵喵',     en: 'Meowth',     color: '#fbbf24', glow: 'rgba(251,191,36,0.48)',  tag: '彩蛋招財小公仔',   defaultHost: 'hub-life',   speed: 0.80 },
+        { id: 'dragonite',  unlockLevel: 27, name: '快龍',     en: 'Dragonite',  color: '#f59e0b', glow: 'rgba(245,158,11,0.52)',  tag: '彩蛋音速傳說公仔', defaultHost: 'core',       speed: 0.88 }
+      ];
+
+      function getDefaultSatelliteHosts() {
+        const map = {};
+        SATELLITE_POKEMONS.forEach(s => { map[s.id] = s.defaultHost; });
+        return map;
+      }
+
+      function getSatellitePokemonSVG(satId, size = 52) {
+        const shapes = {
+          squirtle: `
+            <circle cx="32" cy="32" r="29" fill="#082f49" stroke="#38bdf8" stroke-width="2.5"/>
+            <ellipse cx="44" cy="37" rx="11" ry="13" fill="#92400e" stroke="#fef3c7" stroke-width="2"/>
+            <path d="M47 45 Q57 44 55 35 Q53 31 48 34" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="29" cy="43" rx="11" ry="9" fill="#fde68a"/>
+            <circle cx="29" cy="27" r="14" fill="#7dd3fc"/>
+            <ellipse cx="22" cy="29" rx="2.5" ry="1.8" fill="#fda4af" opacity="0.7"/>
+            <ellipse cx="36" cy="29" rx="2.5" ry="1.8" fill="#fda4af" opacity="0.7"/>
+            <ellipse cx="24" cy="25" rx="2.7" ry="3.4" fill="#7f1d1d"/>
+            <ellipse cx="34" cy="25" rx="2.7" ry="3.4" fill="#7f1d1d"/>
+            <circle cx="24.8" cy="23.8" r="1.1" fill="#ffffff"/>
+            <circle cx="34.8" cy="23.8" r="1.1" fill="#ffffff"/>
+            <path d="M24 31 Q29 36 34 31" fill="#be123c" stroke="#1e293b" stroke-width="1.4"/>
+          `,
+          bulbasaur: `
+            <circle cx="32" cy="32" r="29" fill="#052e16" stroke="#4ade80" stroke-width="2.5"/>
+            <path d="M24 27 Q34 8 49 21 Q50 32 39 36 Z" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+            <path d="M35 15 Q38 22 33 28" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+            <ellipse cx="31" cy="39" rx="16" ry="12" fill="#86efac"/>
+            <polygon points="18,29 21,21 26,27" fill="#86efac"/>
+            <polygon points="35,27 40,21 42,30" fill="#86efac"/>
+            <polygon points="27,28 32,27 30,32" fill="#166534"/>
+            <polygon points="40,36 45,35 43,41" fill="#166534"/>
+            <ellipse cx="23" cy="35" rx="3" ry="3.6" fill="#dc2626"/>
+            <ellipse cx="34" cy="35" rx="3" ry="3.6" fill="#dc2626"/>
+            <circle cx="23.8" cy="33.8" r="1.1" fill="#ffffff"/>
+            <circle cx="34.8" cy="33.8" r="1.1" fill="#ffffff"/>
+            <path d="M24 41 Q29 45 34 41" fill="none" stroke="#14532d" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          charmander: `
+            <circle cx="32" cy="32" r="29" fill="#431407" stroke="#fb923c" stroke-width="2.5"/>
+            <path d="M40 46 Q51 44 51 34" fill="none" stroke="#fb923c" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M51 35 Q45 26 51 17 Q58 26 51 35 Z" fill="#ef4444"/>
+            <path d="M51 33 Q48 27 51 22 Q55 27 51 33 Z" fill="#fef08a"/>
+            <ellipse cx="29" cy="43" rx="11" ry="10" fill="#fb923c"/>
+            <ellipse cx="29" cy="44" rx="7" ry="7" fill="#fef3c7"/>
+            <circle cx="29" cy="27" r="13.5" fill="#fb923c"/>
+            <ellipse cx="24" cy="25" rx="2.7" ry="3.5" fill="#0369a1"/>
+            <ellipse cx="34" cy="25" rx="2.7" ry="3.5" fill="#0369a1"/>
+            <circle cx="24.8" cy="23.8" r="1.1" fill="#ffffff"/>
+            <circle cx="34.8" cy="23.8" r="1.1" fill="#ffffff"/>
+            <path d="M23 31 Q29 36 35 31" fill="#991b1b" stroke="#431407" stroke-width="1.3"/>
+          `,
+          pikachu: `
+            <circle cx="32" cy="32" r="29" fill="#422006" stroke="#facc15" stroke-width="2.5"/>
+            <polygon points="43,43 52,33 47,33 55,22 45,30 49,30 40,40" fill="#facc15" stroke="#92400e" stroke-width="1"/>
+            <polygon points="18,24 12,8 25,18" fill="#facc15"/>
+            <polygon points="14,13 12,8 19,12" fill="#0f172a"/>
+            <polygon points="42,24 48,8 35,18" fill="#facc15"/>
+            <polygon points="46,13 48,8 41,12" fill="#0f172a"/>
+            <ellipse cx="30" cy="45" rx="11" ry="9" fill="#facc15"/>
+            <circle cx="30" cy="30" r="14.5" fill="#facc15"/>
+            <circle cx="20" cy="33" r="3.4" fill="#ef4444"/>
+            <circle cx="40" cy="33" r="3.4" fill="#ef4444"/>
+            <circle cx="25" cy="28" r="2.7" fill="#0f172a"/>
+            <circle cx="35" cy="28" r="2.7" fill="#0f172a"/>
+            <circle cx="25.8" cy="27" r="1" fill="#ffffff"/>
+            <circle cx="35.8" cy="27" r="1" fill="#ffffff"/>
+            <path d="M27 33 Q30 36 33 33" fill="none" stroke="#0f172a" stroke-width="1.7" stroke-linecap="round"/>
+          `,
+          mew: `
+            <circle cx="32" cy="32" r="29" fill="#500724" stroke="#f472b6" stroke-width="2.5"/>
+            <path d="M38 45 Q55 46 53 26 Q51 12 39 14" fill="none" stroke="#fbcfe8" stroke-width="2.8" stroke-linecap="round"/>
+            <ellipse cx="37" cy="14" rx="4.5" ry="2.8" fill="#f9a8d4" transform="rotate(-18 37 14)"/>
+            <ellipse cx="30" cy="42" rx="9" ry="10" fill="#fbcfe8"/>
+            <polygon points="18,25 16,14 25,21" fill="#fbcfe8"/>
+            <polygon points="40,25 42,14 33,21" fill="#fbcfe8"/>
+            <circle cx="29" cy="29" r="12.5" fill="#fbcfe8"/>
+            <ellipse cx="24" cy="29" rx="2.8" ry="3.8" fill="#0284c7"/>
+            <ellipse cx="34" cy="29" rx="2.8" ry="3.8" fill="#0284c7"/>
+            <circle cx="24.8" cy="27.6" r="1.2" fill="#ffffff"/>
+            <circle cx="34.8" cy="27.6" r="1.2" fill="#ffffff"/>
+            <path d="M26 35 Q29 37.5 32 35" fill="none" stroke="#be185d" stroke-width="1.5" stroke-linecap="round"/>
+          `,
+          mewtwo: `
+            <circle cx="32" cy="32" r="29" fill="#2e1065" stroke="#c084fc" stroke-width="2.5"/>
+            <path d="M37 46 Q56 44 54 25 Q52 13 43 16" fill="none" stroke="#a855f7" stroke-width="5.2" stroke-linecap="round"/>
+            <circle cx="43" cy="16" r="4" fill="#c084fc"/>
+            <ellipse cx="30" cy="44" rx="10" ry="10" fill="#e9d5ff"/>
+            <ellipse cx="30" cy="45" rx="6.5" ry="6" fill="#a855f7"/>
+            <polygon points="21,22 18,11 26,18" fill="#e9d5ff"/>
+            <polygon points="39,22 42,11 34,18" fill="#e9d5ff"/>
+            <ellipse cx="30" cy="27" rx="12" ry="11.5" fill="#f3e8ff"/>
+            <polygon points="22,25 28,27 23,29" fill="#7e22ce"/>
+            <polygon points="38,25 32,27 37,29" fill="#7e22ce"/>
+            <circle cx="25" cy="27" r="1" fill="#ffffff"/>
+            <circle cx="35" cy="27" r="1" fill="#ffffff"/>
+            <path d="M26 33 Q30 34.5 34 33" fill="none" stroke="#581c87" stroke-width="1.5" stroke-linecap="round"/>
+          `,
+          psyduck: `
+            <circle cx="32" cy="32" r="29" fill="#422006" stroke="#fde047" stroke-width="2.5"/>
+            <path d="M30 14 L27 8 M32 14 L32 7 M34 14 L37 8" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="32" cy="44" rx="13" ry="10" fill="#fde047"/>
+            <circle cx="32" cy="29" r="13.5" fill="#fde047"/>
+            <circle cx="26" cy="26" r="3.4" fill="#ffffff"/>
+            <circle cx="38" cy="26" r="3.4" fill="#ffffff"/>
+            <circle cx="26" cy="26" r="1.2" fill="#0f172a"/>
+            <circle cx="38" cy="26" r="1.2" fill="#0f172a"/>
+            <ellipse cx="32" cy="35" rx="9" ry="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+          `,
+          meowth: `
+            <circle cx="32" cy="32" r="29" fill="#451a03" stroke="#fbbf24" stroke-width="2.5"/>
+            <polygon points="18,24 14,11 26,19" fill="#fef3c7"/>
+            <polygon points="15,15 14,11 20,14" fill="#1e293b"/>
+            <polygon points="46,24 50,11 38,19" fill="#fef3c7"/>
+            <polygon points="49,15 50,11 44,14" fill="#1e293b"/>
+            <circle cx="32" cy="33" r="15" fill="#fef3c7"/>
+            <ellipse cx="32" cy="21" rx="3.2" ry="5" fill="#facc15" stroke="#b45309" stroke-width="1.3"/>
+            <ellipse cx="26" cy="31" rx="2.5" ry="3.2" fill="#1e293b"/>
+            <ellipse cx="38" cy="31" rx="2.5" ry="3.2" fill="#1e293b"/>
+            <circle cx="26.5" cy="30" r="0.9" fill="#ffffff"/>
+            <circle cx="38.5" cy="30" r="0.9" fill="#ffffff"/>
+            <path d="M12 31 L20 33 M12 36 L20 36 M52 31 L44 33 M52 36 L44 36" stroke="#78350f" stroke-width="1.5"/>
+            <path d="M27 38 Q32 42 37 38" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+          `,
+          dragonite: `
+            <circle cx="32" cy="32" r="29" fill="#451a03" stroke="#f59e0b" stroke-width="2.5"/>
+            <path d="M10 34 Q16 21 24 31 Z" fill="#0d9488" stroke="#f59e0b" stroke-width="1.8"/>
+            <path d="M54 34 Q48 21 40 31 Z" fill="#0d9488" stroke="#f59e0b" stroke-width="1.8"/>
+            <path d="M26 16 Q21 9 18 13 M38 16 Q43 9 46 13" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="32" cy="44" rx="13" ry="10" fill="#f59e0b"/>
+            <ellipse cx="32" cy="45" rx="8.5" ry="7.5" fill="#fef3c7"/>
+            <circle cx="32" cy="28" r="12.5" fill="#f59e0b"/>
+            <circle cx="27" cy="26" r="2.5" fill="#0f172a"/>
+            <circle cx="37" cy="26" r="2.5" fill="#0f172a"/>
+            <circle cx="27.8" cy="25.2" r="0.9" fill="#ffffff"/>
+            <circle cx="37.8" cy="25.2" r="0.9" fill="#ffffff"/>
+            <path d="M26 33 Q32 37 38 33" fill="none" stroke="#78350f" stroke-width="1.7" stroke-linecap="round"/>
+          `
+        };
+        const body = shapes[satId] || shapes.pikachu;
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 64 64">${body}</svg>`;
+      }
+
+      const SATELLITE_IMG_CACHE = {};
+      function preloadSatelliteImages() {
+        SATELLITE_POKEMONS.forEach(sat => {
+          if (SATELLITE_IMG_CACHE[sat.id]) return;
+          const img = new Image();
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(getSatellitePokemonSVG(sat.id, 64));
+          SATELLITE_IMG_CACHE[sat.id] = img;
+        });
+      }
+      preloadSatelliteImages();
+
+      let satellitePreviewUntil = 0;
+
+      function getActiveSatellitesForCanvas(level) {
+        const previewing = Date.now() < satellitePreviewUntil;
+        if (previewing) return SATELLITE_POKEMONS.slice(0, 6);
+        return SATELLITE_POKEMONS.filter(s => level >= s.unlockLevel);
+      }
+
+      function assignSatelliteHost(satId, hostNodeId) {
+        if (!requireEdit()) return;
+        const sat = SATELLITE_POKEMONS.find(s => s.id === satId);
+        if (!sat) return;
+        const stats = getOverallStats();
+        if (stats.level < sat.unlockLevel) {
+          showToast(`🔒 升到 Lv.${sat.unlockLevel} 即可解鎖【${sat.name}】衛星公仔！`);
+          return;
+        }
+        const host = state.nodes.find(n => n.id === hostNodeId) || state.nodes.find(n => n.id === 'core');
+        if (!host) return;
+        ensureProgressionShape(state);
+        state.progression.satelliteHosts[satId] = host.id;
+        saveState(true);
+        playTone('capture');
+        const pos = getNodeDisplayPos(host, state.viewMode === 'neural' ? getNeuralPositions() : null);
+        spawnBurst(pos.x, pos.y, sat.color, 20);
+        spawnFloatingText(pos.x, pos.y - 36, `🛰️ ${sat.name} 進駐！`, sat.color);
+        if (selectedNodeId) renderInspector();
+        if (state.viewMode === 'rewards') renderRewardsView();
+        showToast(`🛰️ 【${sat.name}】已飛去環繞「${host.title}」囉！`);
+      }
+
+      function startSatellitePreview() {
+        satellitePreviewUntil = Date.now() + 12000;
+        setViewMode('mindmap');
+        fitView();
+        playTone('evolve');
+        showToast('🛰️ 試看展示 12 秒！傑尼龜、妙蛙種子、小火龍、皮卡丘、夢幻、超夢正在環繞星球（正式依 Lv.3/6/9/12/15/18 解鎖）！');
+      }
+
       function createDefaultProgression() {
         return {
           totalXp: 0,
@@ -2536,6 +2748,7 @@
           doubleActiveDay: '',
           pendingSpins: 1,
           wheelLog: [],
+          satelliteHosts: getDefaultSatelliteHosts(),
           starterPackGranted: true
         };
       }
@@ -2554,6 +2767,7 @@
         if (typeof p.doubleActiveDay !== 'string') p.doubleActiveDay = '';
         if (typeof p.pendingSpins !== 'number' || p.pendingSpins < 0) p.pendingSpins = 0;
         if (!Array.isArray(p.wheelLog)) p.wheelLog = [];
+        p.satelliteHosts = Object.assign(getDefaultSatelliteHosts(), (p.satelliteHosts && typeof p.satelliteHosts === 'object') ? p.satelliteHosts : {});
         // Grant one-time RPG Starter Pack (1 Shield + 1 Double + 1 Wheel Spin) for existing saves upgrading!
         if (!p.starterPackGranted) {
           p.shieldCards = Math.max(1, p.shieldCards);
@@ -2843,7 +3057,7 @@
         }
         // Migrate Level-Gated rewards & apply balanced weekly economy (v2) cleanly
         if (Array.isArray(targetState.rewards) && Array.isArray(baseState.rewards)) {
-          const applyEconomyV2 = !targetState.rewardEconomyV3_20261204;
+          const applyEconomyV2 = !targetState.rewardEconomyV4_20261204;
           baseState.rewards.forEach(defR => {
             const existing = targetState.rewards.find(r => r.id === defR.id);
             if (existing) {
@@ -2858,7 +3072,7 @@
               targetState.rewards.push(Object.assign({}, defR));
             }
           });
-          if (applyEconomyV2) targetState.rewardEconomyV3_20261204 = true;
+          if (applyEconomyV2) targetState.rewardEconomyV4_20261204 = true;
         }
         // Upgrade Weeks 15-16 exam roadmap titles while preserving mastery level
         if (Array.isArray(targetState.examRoadmap) && Array.isArray(baseState.examRoadmap)) {
@@ -2891,7 +3105,7 @@
               const out = Object.assign(base, parsed);
               if (!parsed.weekProgressByWeek) out.weekProgressByWeek = null;
               if (!parsed.w1516ResetDone_20261204) out.w1516ResetDone_20261204 = false;
-              if (!parsed.rewardEconomyV3_20261204) out.rewardEconomyV3_20261204 = false;
+              if (!parsed.rewardEconomyV4_20261204) out.rewardEconomyV4_20261204 = false;
               out.milestones = Object.assign(base.milestones, parsed.milestones || {});
               migrateLegacyDefaults(out, base);
               return out;
@@ -3021,7 +3235,7 @@
 
       const SHARED_STATE_KEYS = [
         'trainerName', 'partnerId', 'streakDays', 'walletPoints', 'spaceTheme',
-        'activeDate', 'settledDate', 'w1516ResetDone_20261204', 'rewardEconomyV3_20261204', 'weekProgressByWeek',
+        'activeDate', 'settledDate', 'w1516ResetDone_20261204', 'rewardEconomyV4_20261204', 'weekProgressByWeek',
         'contactBookWeeks', 'dailyRecords', 'weeklySettledScore', 'weeklyHistory',
         'weeklyScores', 'settledDays', 'nodes', 'synapses',
         'contactBook', 'examRoadmap', 'milestones', 'rewards', 'redemptionLog', 'defense', 'progression'
@@ -3080,8 +3294,8 @@
             state.w1516ResetDone_20261204 = false;
             needsCloudMigrationPush = true;
           }
-          if (!remoteData.rewardEconomyV3_20261204) {
-            state.rewardEconomyV3_20261204 = false;
+          if (!remoteData.rewardEconomyV4_20261204) {
+            state.rewardEconomyV4_20261204 = false;
             needsCloudMigrationPush = true;
           }
           state.milestones = Object.assign(base.milestones, state.milestones || {});
@@ -3514,11 +3728,13 @@
             if (lv % 2 === 0) doubleGained++;
           }
           if (doubleGained > 0) state.progression.doubleCards = (state.progression.doubleCards || 0) + doubleGained;
+          const newlyUnlockedSats = SATELLITE_POKEMONS.filter(s => s.unlockLevel > prevLv && s.unlockLevel <= stats.level);
+          const satMsg = newlyUnlockedSats.length > 0 ? `＋🛰️解鎖衛星公仔【${newlyUnlockedSats.map(s => s.name).join('、')}】` : '';
           saveState(true);
           playTone('evolve');
           spawnBurst(0, 0, '#facc15', 44);
-          spawnFloatingText(0, -30, `🎉 晉級 Lv.${stats.level}！+${chestCoins} 幣`, '#facc15');
-          showToast(`🎉 恭喜晉級 Lv.${stats.level}【${stats.rankTitle}】！獲得 +${chestCoins} 聯盟幣＋🛡️護盾＋🎡幸運轉盤抽獎${doubleGained > 0 ? '＋⚡雙倍卡' : ''}！`);
+          spawnFloatingText(0, -30, newlyUnlockedSats.length > 0 ? `🛰️ 解鎖 ${newlyUnlockedSats[0].name} 衛星！` : `🎉 晉級 Lv.${stats.level}！+${chestCoins} 幣`, '#facc15');
+          showToast(`🎉 恭喜晉級 Lv.${stats.level}【${stats.rankTitle}】！獲得 +${chestCoins} 聯盟幣＋🛡️護盾＋🎡轉盤${doubleGained > 0 ? '＋⚡雙倍卡' : ''}${satMsg}！`);
           setTimeout(() => { openLuckyWheelModal(); }, 650);
         }
 
@@ -4922,6 +5138,101 @@
           }
         });
 
+        // 3.2. Orbiting Achievement Pokemon Satellites (Lv.3, 6, 9, 12, 15, 18, 21, 24, 27...)
+        ensureProgressionShape(state);
+        const activeSats = getActiveSatellitesForCanvas(stats.level);
+        if (activeSats.length > 0) {
+          const satGroups = new Map();
+          const hostMap = state.progression.satelliteHosts || {};
+          activeSats.forEach(sat => {
+            let hid = hostMap[sat.id] || sat.defaultHost || 'core';
+            if (!nodeById.has(hid)) hid = 'core';
+            if (!satGroups.has(hid)) satGroups.set(hid, []);
+            satGroups.get(hid).push(sat);
+          });
+
+          satGroups.forEach((satList, hostId) => {
+            const hostNode = nodeById.get(hostId);
+            if (!hostNode) return;
+            const hp = getNodeDisplayPos(hostNode, nMap);
+            const hr = getNodeRadius(hostNode);
+            const orbitR = hr + (hostNode.kind === 'core' ? 44 : 34) + (satList.length > 3 ? 10 : 0);
+
+            // Subtle dashed satellite orbit ring around host planet
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(hp.x, hp.y, orbitR, 0, Math.PI * 2);
+            ctx.strokeStyle = isLight ? 'rgba(139, 92, 246, 0.28)' : 'rgba(192, 132, 252, 0.30)';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 5]);
+            ctx.stroke();
+            ctx.restore();
+
+            const baseSpeed = satList.length === 1 ? satList[0].speed : 0.68;
+            satList.forEach((sat, idx) => {
+              const phaseOffset = (idx * Math.PI * 2) / satList.length;
+              const angle = phaseOffset + animTime * baseSpeed;
+              const bob = Math.sin(animTime * 3.4 + idx * 1.7) * 2.5;
+              const sx = hp.x + Math.cos(angle) * orbitR;
+              const sy = hp.y + Math.sin(angle) * orbitR + bob;
+              const spriteSize = 36;
+
+              ctx.save();
+              // Mini sparkle comet trail behind satellite
+              for (let t = 1; t <= 3; t++) {
+                const ta = angle - t * 0.14;
+                const tx = hp.x + Math.cos(ta) * orbitR;
+                const ty = hp.y + Math.sin(ta) * orbitR + bob * (1 - t * 0.2);
+                ctx.beginPath();
+                ctx.arc(tx, ty, 3.2 - t * 0.7, 0, Math.PI * 2);
+                ctx.fillStyle = sat.color;
+                ctx.globalAlpha = 0.55 - t * 0.14;
+                ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+
+              // Glowing aura behind figurine
+              const aura = ctx.createRadialGradient(sx, sy, 4, sx, sy, spriteSize * 0.68);
+              aura.addColorStop(0, sat.glow);
+              aura.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.beginPath();
+              ctx.arc(sx, sy, spriteSize * 0.68, 0, Math.PI * 2);
+              ctx.fillStyle = aura;
+              ctx.fill();
+
+              // Crisp chibi Pokemon SVG sprite
+              const img = SATELLITE_IMG_CACHE[sat.id];
+              if (img && img.complete && img.naturalWidth > 0) {
+                ctx.drawImage(img, sx - spriteSize / 2, sy - spriteSize / 2, spriteSize, spriteSize);
+              } else {
+                ctx.beginPath();
+                ctx.arc(sx, sy, spriteSize / 2 - 2, 0, Math.PI * 2);
+                ctx.fillStyle = sat.color;
+                ctx.fill();
+              }
+
+              // Tiny name pill beneath satellite
+              ctx.font = '800 9.5px "Noto Sans TC", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const tagText = sat.name;
+              const tw = ctx.measureText(tagText).width + 8;
+              const ty = sy + spriteSize / 2 + 7;
+              ctx.fillStyle = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(7,17,36,0.88)';
+              ctx.strokeStyle = sat.color;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(sx - tw / 2, ty - 6.5, tw, 13, 6);
+              else ctx.rect(sx - tw / 2, ty - 6.5, tw, 13);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = isLight ? '#0f172a' : '#f8fafc';
+              ctx.fillText(tagText, sx, ty + 0.5);
+              ctx.restore();
+            });
+          });
+        }
+
         // 3.5. Active Planet Defense Enemies (Team Rocket & Rival Trainers!)
         ensureDefenseShape(state);
         if (state.defense.invasions.length > 0) {
@@ -5333,6 +5644,27 @@
         document.querySelectorAll('#typeGrid .type-btn').forEach(btn => {
           btn.classList.toggle('selected', btn.dataset.type === node.type);
         });
+
+        const satListEl = document.getElementById('inspSatelliteList');
+        if (satListEl) {
+          ensureProgressionShape(state);
+          const curLv = getOverallStats().level;
+          const hostMap = state.progression.satelliteHosts || {};
+          satListEl.innerHTML = SATELLITE_POKEMONS.map(sat => {
+            const unlocked = curLv >= sat.unlockLevel;
+            const here = (hostMap[sat.id] || sat.defaultHost || 'core') === node.id;
+            return `<button type="button" data-insp-sat="${sat.id}" style="
+              display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px;
+              font-size:11.5px; font-weight:800; cursor:pointer;
+              border:1.5px solid ${here && unlocked ? sat.color : (unlocked ? 'rgba(148,163,184,0.36)' : 'rgba(148,163,184,0.2)')};
+              background:${here && unlocked ? 'rgba(168,85,247,0.26)' : 'rgba(8,16,33,0.72)'};
+              color:${unlocked ? '#f8fafc' : '#94a3b8'}; opacity:${unlocked ? 1 : 0.62};
+            " title="${unlocked ? `派駐${sat.name}來環繞這顆星球` : `升至 Lv.${sat.unlockLevel} 解鎖`}">
+              <span style="display:inline-flex; width:20px; height:20px;">${getSatellitePokemonSVG(sat.id, 20)}</span>
+              <span>${sat.name}${here && unlocked ? ' ✓' : (unlocked ? '' : ` Lv.${sat.unlockLevel}`)}</span>
+            </button>`;
+          }).join('');
+        }
 
         const related = state.synapses.filter(s => s.from === node.id || s.to === node.id);
         const synList = document.getElementById('inspSynapseList');
@@ -5797,6 +6129,59 @@
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px;">
                 ${skinButtons}
               </div>
+            </div>
+          </div>
+
+          <!-- Level-Up Orbiting Pokemon Satellite Figurines Achievement Gallery -->
+          <div class="section-card" style="border-color:rgba(192,132,252,0.44); background:linear-gradient(135deg, rgba(168,85,247,0.12), rgba(56,189,248,0.08), rgba(14,27,52,0.96));">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <h2 style="margin:0; font-size:18px; font-weight:900; color:#e9d5ff;">🛰️ 升等解鎖成就・寶可夢小公仔衛星圖鑑（每升 3 級解鎖！）</h2>
+                <div style="font-size:12.5px; color:#cbd5e1; margin-top:3px;">
+                  升到 <strong>Lv.3、6、9、12、15、18（以及 Lv.21、24、27 彩蛋！）</strong>就會解鎖超可愛寶可夢小公仔，像衛星一樣圍繞在梓宸自己選的星球旁邊！
+                </div>
+              </div>
+              <button type="button" class="primary-btn" data-preview-satellites="1" style="background:linear-gradient(135deg,#38bdf8,#a855f7); color:#ffffff; min-height:38px;">
+                👁️ 試看公仔環繞星圖 (12秒)
+              </button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+              ${SATELLITE_POKEMONS.map(sat => {
+                const unlocked = stats.level >= sat.unlockLevel;
+                const hostMap = prog.satelliteHosts || {};
+                const curHostId = hostMap[sat.id] || sat.defaultHost || 'core';
+                const planetOpts = state.nodes.map(nd => {
+                  const prefix = nd.kind === 'core' ? '🌟 ' : (nd.kind === 'hub' ? '🪐 ' : '• ');
+                  return `<option value="${nd.id}" ${nd.id === curHostId ? 'selected' : ''}>${prefix}${nd.title}</option>`;
+                }).join('');
+                return `
+                  <div style="padding:11px; border-radius:13px; background:rgba(8,16,33,0.78); border:1.5px solid ${unlocked ? sat.color : 'rgba(148,163,184,0.24)'}; display:flex; flex-direction:column; gap:8px; opacity:${unlocked ? 1 : 0.78};">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                      <div style="width:52px; height:52px; flex-shrink:0; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 0 14px ${unlocked ? sat.glow : 'rgba(0,0,0,0.2)'}; filter:${unlocked ? 'none' : 'grayscale(0.55)'};">
+                        ${getSatellitePokemonSVG(sat.id, 52)}
+                      </div>
+                      <div style="min-width:0; flex:1;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+                          <span style="font-size:15px; font-weight:900; color:${unlocked ? '#f8fafc' : '#cbd5e1'};">${sat.name}</span>
+                          <span style="font-size:11px; font-weight:900; padding:2px 7px; border-radius:999px; background:${unlocked ? 'rgba(34,197,94,0.2)' : 'rgba(148,163,184,0.16)'}; color:${unlocked ? '#86efac' : '#fde047'};">
+                            ${unlocked ? `✓ Lv.${sat.unlockLevel}` : `🔒 Lv.${sat.unlockLevel}`}
+                          </span>
+                        </div>
+                        <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">${sat.tag}</div>
+                        <div style="font-size:11px; color:${unlocked ? '#7dd3fc' : '#fca5a5'}; font-weight:700; margin-top:2px;">
+                          ${unlocked ? '🛰️ 已解鎖・可自由指定環繞星球' : `再升 ${sat.unlockLevel - stats.level} 級即可解鎖！`}
+                        </div>
+                      </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span style="font-size:11.5px; font-weight:800; color:#cbd5e1; white-space:nowrap;">環繞星球：</span>
+                      <select data-sat-host="${sat.id}" class="select-input" style="flex:1; min-width:0; padding:5px 8px; font-size:12px;" ${unlocked ? '' : 'disabled'}>
+                        ${planetOpts}
+                      </select>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
 
@@ -6686,6 +7071,12 @@
         toggleLinkMode(true, src);
       });
 
+      document.getElementById('inspSatelliteList').addEventListener('click', (e) => {
+        const satBtn = e.target.closest('[data-insp-sat]');
+        if (!satBtn || !selectedNodeId) return;
+        assignSatelliteHost(satBtn.dataset.inspSat, selectedNodeId);
+      });
+
       document.getElementById('inspSynapseList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-del-syn]');
         if (!btn || !requireEdit()) return;
@@ -6814,6 +7205,13 @@
         }
       });
 
+      document.getElementById('rewardsContainer').addEventListener('change', (e) => {
+        const satSelect = e.target.closest('[data-sat-host]');
+        if (satSelect) {
+          assignSatelliteHost(satSelect.dataset.satHost, satSelect.value);
+        }
+      });
+
       // Rewards & Milestones View Delegated Events
       document.getElementById('rewardsContainer').addEventListener('click', (e) => {
         const switchDayBtn = e.target.closest('[data-switch-day]');
@@ -6824,6 +7222,10 @@
         }
         if (e.target.closest('[data-open-wheel]')) {
           openLuckyWheelModal();
+          return;
+        }
+        if (e.target.closest('[data-preview-satellites]')) {
+          startSatellitePreview();
           return;
         }
         const actionable = e.target.closest('#btnQuickSettleFromRewards, [data-toggle-weekly-task], [data-activate-double], [data-gift-spin], [data-select-skin], [data-redeem], [data-violin-stage], [data-swim-lv], [data-swim-badge], [data-swim-skill], [data-gym-toggle], #btnLogCube, [data-fitness-log], [data-chore-toggle], [data-nutri-toggle]');
