@@ -931,6 +931,9 @@
         <button class="week-pill" data-switch-week="w14" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第14週</button>
         <button class="week-pill" data-switch-week="w15" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第15週</button>
         <button class="week-pill" data-switch-week="w16" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第16週</button>
+        <button class="week-pill" data-switch-week="w17" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第17週</button>
+        <button class="week-pill" data-switch-week="w18" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第18週</button>
+        <button class="week-pill" data-switch-week="w19" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; cursor:pointer; border:1.5px solid rgba(148,163,184,0.35); background:rgba(15,23,42,0.65); color:#cbd5e1;">第19週</button>
         <span style="color:rgba(148,163,184,0.35); margin:0 2px;">|</span>
         <button class="day-pill" data-day="1">11/30 週一 🎹</button>
         <button class="day-pill" data-day="2">12/01 週二 🎻團・🧠資</button>
@@ -941,7 +944,7 @@
         <button class="day-pill" data-day="0">週日 🏆</button>
       </div>
       <div class="countdown-strip">
-        <span id="examCountdownText" style="color:#fca5a5;">🎯 1/8–1/9 期末考前三名倒數 42 天</span>
+        <span id="examCountdownText" style="color:#fca5a5;">🎯 1/7–1/8 期末考前三名倒數中</span>
         <span>・</span>
         <span style="color:#fde047;">🎻 3月弦樂全國賽（新北特優→全國特優）</span>
         <span>・</span>
@@ -1649,30 +1652,58 @@
         </svg>`;
       }
 
-      // Multi-Week Contact Book Metadata & Verified Homework PDF Packs (Weeks 14, 15, 16)
+      // Multi-Week Contact Book Metadata & Verified Homework PDF Packs (Weeks 14–19)
+      const WEEK_IDS = ['w14', 'w15', 'w16', 'w17', 'w18', 'w19'];
       const WEEK_META = {
         w14: {
           id: 'w14',
+          pillTitle: '第14週',
           startISO: '2026-11-30',
           shortLabel: '第14週 11/30–12/04（國十＋數U8）',
           dayPills: { '1': '一 11/30', '2': '二 12/01', '3': '三 12/02', '4': '四 12/03', '5': '五 12/04', '6': '六 12/05', '0': '日 12/06' }
         },
         w15: {
           id: 'w15',
+          pillTitle: '第15週',
           startISO: '2026-12-07',
           shortLabel: '第15週 12/07–12/11（國十一＋數U9）',
           dayPills: { '1': '一 12/07', '2': '二 12/08', '3': '三 12/09', '4': '四 12/10', '5': '五 12/11', '6': '六 12/12', '0': '日 12/13' }
         },
         w16: {
           id: 'w16',
+          pillTitle: '第16週',
           startISO: '2026-12-14',
           shortLabel: '第16週 12/14–12/18（國十二＋數U9）',
           dayPills: { '1': '一 12/14', '2': '二 12/15', '3': '三 12/16', '4': '四 12/17', '5': '五 12/18', '6': '六 12/19', '0': '日 12/20' }
+        },
+        w17: {
+          id: 'w17',
+          pillTitle: '第17週',
+          startISO: '2026-12-21',
+          shortLabel: '第17週 12/21–12/25（考國7-10/數6-8/社3）',
+          dayPills: { '1': '一 12/21', '2': '二 12/22', '3': '三 12/23', '4': '四 12/24', '5': '五 12/25 假', '6': '六 12/26', '0': '日 12/27' }
+        },
+        w18: {
+          id: 'w18',
+          pillTitle: '第18週',
+          startISO: '2026-12-28',
+          shortLabel: '第18週 12/28–01/01（單元卷＋國社模）',
+          dayPills: { '1': '一 12/28', '2': '二 12/29', '3': '三 12/30', '4': '四 12/31', '5': '五 01/01 假', '6': '六 01/02', '0': '日 01/03' }
+        },
+        w19: {
+          id: 'w19',
+          pillTitle: '第19週',
+          startISO: '2027-01-04',
+          shortLabel: '第19週 01/04–01/08（🏆 1/7–1/8 期末考！）',
+          dayPills: { '1': '一 01/04', '2': '二 01/05', '3': '三 01/06', '4': '四 01/07 考', '5': '五 01/08 考', '6': '六 01/09', '0': '日 01/10' }
         }
       };
 
       function getDefaultWeekIdForToday() {
         const today = getTodayISO();
+        if (today >= '2027-01-04') return 'w19';
+        if (today >= '2026-12-28') return 'w18';
+        if (today >= '2026-12-21') return 'w17';
         if (today >= '2026-12-14') return 'w16';
         if (today >= '2026-12-07') return 'w15';
         return 'w14';
@@ -1736,6 +1767,66 @@
             { q: '爸爸去爬山，上山走了 28.78 公里，下山走了 31.42 公里，爸爸上、下山共走了幾公里？', a: '60.2 公里' },
             { q: '媽媽買一包麵粉，做蛋糕用了 2.17 公斤，還剩下 2.83 公斤，這包麵粉原來重多少公斤？', a: '5 公斤' }
           ]
+        },
+        w17: {
+          title: '第17週期末複習＆單元考速查卡（12/21–12/25｜國七～十、數六～八、社三卷）',
+          subtitle: '已同步老師 Google Drive 聯絡簿17-19 原稿！本週週一～週四天天有單元考卷與國甲/乙複習，12/25 週五行憲紀念日放假一天！',
+          contactBookPdfUrl: 'https://drive.google.com/file/d/1Qyq3XRhHUFUvirRAI86_7ynRESk4hN93/view',
+          pdfLinks: [
+            { label: '📄 聯絡簿 17-19 PDF', url: 'https://drive.google.com/file/d/1Qyq3XRhHUFUvirRAI86_7ynRESk4hN93/view' },
+            { label: '🖼️ 17-19週總表圖', url: 'https://drive.google.com/file/d/1oOz4GlVzNMvJNBIBA2soXOJB2e-1PFhS/view' }
+          ],
+          examScheduleTitle: '🗓️ 第 17 週考卷＆訂簽行事曆（12/21–12/25）',
+          examSchedule: [
+            { day: '12/21 (一)', detail: '考國七、數六卷｜國甲 P.33 ( )次、聽寫錯字半行、數習 P.108–109' },
+            { day: '12/22 (二)', detail: '考國八卷｜國乙 P.33 ( )次、數習 P.110–111' },
+            { day: '12/23 (三)', detail: '考國九、數七卷｜國七＆數六卷訂簽｜國甲 P.43、國乙 P.41 ( )次、數習 P.112–113' },
+            { day: '12/24 (四)', detail: '考國十、數八、社三卷｜國八卷訂簽｜國甲 P.51、國乙 P.52 ( )次、數習 P.114–115' },
+            { day: '12/25 (五)', detail: '🇹🇼 行憲紀念日放假！趁連假整理錯題、預備 12/28 國十一＆數九卷' }
+          ],
+          vocabList: [],
+          sentences: [],
+          math8: []
+        },
+        w18: {
+          title: '第18週期末總複習＆模擬考速查卡（12/28–01/01｜國十一～十二、數九～十、社四、國社模）',
+          subtitle: '已同步老師 Google Drive 聯絡簿17-19 原稿！本週週四 12/31 考「國模、社模卷」，01/01 週五元旦放假一天！',
+          contactBookPdfUrl: 'https://drive.google.com/file/d/1Qyq3XRhHUFUvirRAI86_7ynRESk4hN93/view',
+          pdfLinks: [
+            { label: '📄 聯絡簿 17-19 PDF', url: 'https://drive.google.com/file/d/1Qyq3XRhHUFUvirRAI86_7ynRESk4hN93/view' },
+            { label: '🖼️ 17-19週總表圖', url: 'https://drive.google.com/file/d/1oOz4GlVzNMvJNBIBA2soXOJB2e-1PFhS/view' }
+          ],
+          examScheduleTitle: '🗓️ 第 18 週單元卷＆模擬考行事曆（12/28–01/01）',
+          examSchedule: [
+            { day: '12/28 (一)', detail: '考國十一、數九卷｜國九＆數七卷訂簽｜國甲 P.34 ( )次、數習 P.116–117' },
+            { day: '12/29 (二)', detail: '考社四卷｜國十、數八、社三卷訂簽｜國乙 P.34 ( )次、數習 P.118–119' },
+            { day: '12/30 (三)', detail: '考國十二、數十卷｜國十一＆數九卷訂簽｜國甲 P.44、國乙 P.42 ( )次' },
+            { day: '12/31 (四)', detail: '🔥 考國模、社模卷｜社四卷訂簽｜國甲 P.52、國乙 P.53 ( )次' },
+            { day: '01/01 (五)', detail: '🎆 元旦放假！元旦連假複習數學 U6–U10，備戰 01/04 數模卷！' }
+          ],
+          vocabList: [],
+          sentences: [],
+          math8: []
+        },
+        w19: {
+          title: '第19週🏆期末考決戰週速查卡（01/04–01/08｜數模卷 → 01/07–01/08 正式期末考！）',
+          subtitle: '已同步老師 Google Drive 聯絡簿17-19 原稿！01/04 考數模卷，01/05–01/06 訂簽模卷＆最後衝刺，01/07(四)–01/08(五) 期末考全力拿下前三名！',
+          contactBookPdfUrl: 'https://drive.google.com/file/d/1Qyq3XRhHUFUvirRAI86_7ynRESk4hN93/view',
+          pdfLinks: [
+            { label: '📄 聯絡簿 17-19 PDF', url: 'https://drive.google.com/file/d/1Qyq3XRhHUFUvirRAI86_7ynRESk4hN93/view' },
+            { label: '🖼️ 17-19週總表圖', url: 'https://drive.google.com/file/d/1oOz4GlVzNMvJNBIBA2soXOJB2e-1PFhS/view' }
+          ],
+          examScheduleTitle: '🏆 第 19 週期末考倒數決戰表（01/04–01/08）',
+          examSchedule: [
+            { day: '01/04 (一)', detail: '🔥 考數模卷｜國十二、數十卷訂簽' },
+            { day: '01/05 (二)', detail: '國模、社模卷訂簽｜☆ 用心準備期末考' },
+            { day: '01/06 (三)', detail: '數模卷訂簽｜☆ 用心準備期末考（早睡養足精神！）' },
+            { day: '01/07 (四)', detail: '🏆 正式期末考 Day 1！細心作答＋確實檢查！' },
+            { day: '01/08 (五)', detail: '🏆 正式期末考 Day 2！完賽衝刺前三名大禮盒！' }
+          ],
+          vocabList: [],
+          sentences: [],
+          math8: []
         },
         w14: {
           title: '第14週作業原稿速查卡（11/30–12/04｜國十《奇幻旋律》＋ 數U8 併式）',
@@ -1888,8 +1979,205 @@
               dateLabel: '12/20 星期日（🏆 週結算領獎・準備下週書包）',
               focus: '跟爸媽結算第16週聯盟幣換大獎＋整理週一書包與鋼琴譜',
               items: [
-                { id: 'w16-0-1', title: '對照課表整理週一書包、鉛筆盒與鋼琴譜', brought: false, done: false, packed: false },
-                { id: 'w16-0-2', title: '翰林數學 U9 小數錯題驗算複習 10 題', brought: false, done: false, packed: false }
+                { id: 'w16-0-1', title: '對照課表整理 12/21 週一書包、鉛筆盒與鋼琴譜', brought: false, done: false, packed: false },
+                { id: 'w16-0-2', title: '複習國七、數六重點（備戰 12/21 週一單元卷！）', brought: false, done: false, packed: false }
+              ]
+            }
+          },
+          w17: {
+            '1': {
+              dateLabel: '12/21 星期一（🎹 鋼琴課日・考國七、數六卷）',
+              focus: '第 17 週期末單元考啟動！完成國甲 P.33、聽寫錯字、數習 P.108–109，複習明天國八卷！',
+              alert: '今日考國七、數六卷！寫完國甲 P.33 與數習 P.108–P.109 後，抽 15 分鐘複習國八生字成語！',
+              items: [
+                { id: 'w17-1-1', title: '國甲 P.33 ( ) 次', brought: false, done: false, packed: false },
+                { id: 'w17-1-2', title: '聽寫錯字半行', brought: false, done: false, packed: false },
+                { id: 'w17-1-3', title: '數習 P.108–P.109', brought: false, done: false, packed: false },
+                { id: 'w17-1-4', title: '考國七、數六卷', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '12/22 星期二（🧠 資優抽離・🎻 弦樂團練・考國八卷）',
+              focus: '考國八卷！寫完國乙 P.33 與數習 P.110–P.111，預備明天考國九、數七卷！',
+              items: [
+                { id: 'w17-2-1', title: '國乙 P.33 ( ) 次', brought: false, done: false, packed: false },
+                { id: 'w17-2-2', title: '數習 P.110–P.111', brought: false, done: false, packed: false },
+                { id: 'w17-2-3', title: '考國八卷', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '12/23 星期三（🧠 資優抽離・🌍 思奇美語・🐬 YMCA海豚班）',
+              focus: '考國九、數七卷＋國七、數六卷訂簽！空檔先完成國甲 P.43／國乙 P.41 與數習 P.112–P.113！',
+              items: [
+                { id: 'w17-3-1', title: '國甲 P.43、國乙 P.41 ( ) 次', brought: false, done: false, packed: false },
+                { id: 'w17-3-2', title: '數習 P.112–P.113', brought: false, done: false, packed: false },
+                { id: 'w17-3-3', title: '考國九、數七卷', brought: false, done: false, packed: false },
+                { id: 'w17-3-4', title: '國七、數六卷訂簽', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '12/24 星期四（🧠 資優抽離・🤸 體操課・三科連考！）',
+              focus: '考國十、數八、社三卷＋國八卷訂簽！寫完國甲 P.51／國乙 P.52、數習 P.114–P.115 就去上體操課！',
+              alert: '今日三科單元考（國十、數八、社三卷）＋國八卷訂簽！明天 12/25 行憲紀念日放假喔！',
+              items: [
+                { id: 'w17-4-1', title: '國甲 P.51、國乙 P.52 ( ) 次', brought: false, done: false, packed: false },
+                { id: 'w17-4-2', title: '數習 P.114–P.115', brought: false, done: false, packed: false },
+                { id: 'w17-4-3', title: '考國十、數八、社三卷', brought: false, done: false, packed: false },
+                { id: 'w17-4-4', title: '國八卷訂簽', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '12/25 星期五（🇹🇼 行憲紀念日放假）',
+              focus: '行憲紀念日放假一天！把本週國七～國十、數六～數八、社三錯題消化完，輕鬆領先！',
+              alert: '🇹🇼 12/25 行憲紀念日放假一天！記得預習下週一 12/28 國十一、數九卷！',
+              items: [
+                { id: 'w17-5-1', title: '🇹🇼 行憲紀念日放假（自主整理本週單元卷錯題）', brought: false, done: false, packed: false },
+                { id: 'w17-5-2', title: '預習複習國十一、數九（備戰 12/28 週一單元卷）', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '12/26 星期六（🎻 弦樂個練・期末倒數 2 週）',
+              focus: '小提琴個練衝刺全國賽＋檢查第 17 週所有訂簽與自然／英語單元複習！',
+              items: [
+                { id: 'w17-6-1', title: '檢查第 17 週國甲/國乙/數習與考卷訂簽全數放回書包', brought: false, done: false, packed: false },
+                { id: 'w17-6-2', title: '複習國十一、數九、社四＋自然／HWG3 英語 20 分鐘', brought: false, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '12/27 星期日（🏆 週結算領獎・準備 12/28 週一書包）',
+              focus: '跟爸媽結算第 17 週聯盟幣換大獎＋整理週一書包、國九／數七考卷與鋼琴譜！',
+              items: [
+                { id: 'w17-0-1', title: '對照課表整理 12/28 週一書包、國九/數七卷與鋼琴譜', brought: false, done: false, packed: false },
+                { id: 'w17-0-2', title: '考前複習：國十一圈詞與數九（二位小數）錯題 10 題', brought: false, done: false, packed: false }
+              ]
+            }
+          },
+          w18: {
+            '1': {
+              dateLabel: '12/28 星期一（🎹 鋼琴課日・考國十一、數九卷）',
+              focus: '第 18 週總複習＆模擬考週啟動！考國十一、數九卷＋國九、數七卷訂簽！',
+              items: [
+                { id: 'w18-1-1', title: '國甲 P.34 ( ) 次', brought: false, done: false, packed: false },
+                { id: 'w18-1-2', title: '數習 P.116–P.117', brought: false, done: false, packed: false },
+                { id: 'w18-1-3', title: '考國十一、數九卷', brought: false, done: false, packed: false },
+                { id: 'w18-1-4', title: '國九、數七卷訂簽', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '12/29 星期二（🧠 資優抽離・🎻 弦樂團練・考社四卷）',
+              focus: '考社四卷＋國十、數八、社三卷三張訂簽！完成國乙 P.34 與數習 P.118–P.119！',
+              items: [
+                { id: 'w18-2-1', title: '國乙 P.34 ( ) 次', brought: false, done: false, packed: false },
+                { id: 'w18-2-2', title: '數習 P.118–P.119', brought: false, done: false, packed: false },
+                { id: 'w18-2-3', title: '考社四卷', brought: false, done: false, packed: false },
+                { id: 'w18-2-4', title: '國十、數八、社三卷訂簽', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '12/30 星期三（🧠 資優抽離・🌍 思奇美語・🐬 YMCA海豚班）',
+              focus: '考國十二、數十卷＋國十一、數九卷訂簽！全力衝刺明天的國模、社模卷！',
+              items: [
+                { id: 'w18-3-1', title: '國甲 P.44、國乙 P.42 ( ) 次', brought: false, done: false, packed: false },
+                { id: 'w18-3-2', title: '考國十二、數十卷', brought: false, done: false, packed: false },
+                { id: 'w18-3-3', title: '國十一、數九卷訂簽', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '12/31 星期四（🧠 資優抽離・🤸 體操課・🔥 國模＆社模卷！）',
+              focus: '2026 最後一天上學！全力迎戰「國模、社模卷」＋社四卷訂簽！明天元旦放假！',
+              alert: '🔥 今日考國語模擬卷、社會模擬卷！明天 01/01 元旦放假，連假備戰 01/04 數模卷！',
+              items: [
+                { id: 'w18-4-1', title: '國甲 P.52、國乙 P.53 ( ) 次', brought: false, done: false, packed: false },
+                { id: 'w18-4-2', title: '考國模、社模卷', brought: false, done: false, packed: false },
+                { id: 'w18-4-3', title: '社四卷訂簽', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '01/01 星期五（🎆 元旦放假・新年快樂！）',
+              focus: '元旦放假！新年新氣象，花 25 分鐘複習數學 U6–U10 錯題備戰 01/04 數模卷！',
+              alert: '🎆 2027 元旦快樂！放假之餘記得複習數學 U6–U10，準備 01/04 週一考數模卷！',
+              items: [
+                { id: 'w18-5-1', title: '🎆 元旦放假（新年快樂！輕鬆整理期末五科筆記）', brought: false, done: false, packed: false },
+                { id: 'w18-5-2', title: '翰林數學 U6–U10 總複習（備戰 01/04 數模卷）', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '01/02 星期六（🎻 弦樂個練・期末考前最後週末）',
+              focus: '小提琴個練＋數學模擬練習與自然／英語考前重點總檢核！',
+              items: [
+                { id: 'w18-6-1', title: '檢查第 18 週國甲/國乙/數習與考卷訂簽全數完成', brought: false, done: false, packed: false },
+                { id: 'w18-6-2', title: '五科期末錯題複習 30 分鐘（可同步解鎖 🏰 寶可夢遊戲塔！）', brought: false, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '01/03 星期日（🏆 週結算・準備期末考決戰週書包）',
+              focus: '整理 01/04 週一書包（帶齊國十二、數十卷＆鋼琴譜），調整作息迎接期末考！',
+              items: [
+                { id: 'w18-0-1', title: '對照課表整理 01/04 週一書包、國十二/數十卷與鋼琴譜', brought: false, done: false, packed: false },
+                { id: 'w18-0-2', title: '考前演練：數模卷必考公式與驗算習慣檢查', brought: false, done: false, packed: false }
+              ]
+            }
+          },
+          w19: {
+            '1': {
+              dateLabel: '01/04 星期一（🎹 鋼琴課日・🔥 考數模卷）',
+              focus: '期末考決戰週第 1 天！全力考好數模卷＋完成國十二、數十卷訂簽！',
+              alert: '🔥 今日考數學模擬卷（數模卷）＋國十二、數十卷訂簽！距離 1/7 期末考倒數 3 天！',
+              items: [
+                { id: 'w19-1-1', title: '考數模卷', brought: false, done: false, packed: false },
+                { id: 'w19-1-2', title: '國十二、數十卷訂簽', brought: false, done: false, packed: false }
+              ]
+            },
+            '2': {
+              dateLabel: '01/05 星期二（🧠 資優抽離・🎻 弦樂團練・☆ 用心準備期末考）',
+              focus: '把國模、社模卷所有錯題徹底訂正簽名！針對錯題單元再精讀一遍！',
+              alert: '☆ 用心準備期末考！把「國模、社模卷」每一個錯字與觀念徹底補齊！',
+              items: [
+                { id: 'w19-2-1', title: '國模、社模卷訂簽', brought: false, done: false, packed: false },
+                { id: 'w19-2-2', title: '☆ 用心準備期末考（國語 L7–L12、社會 U3–U4 錯題全清）', brought: false, done: false, packed: false }
+              ]
+            },
+            '3': {
+              dateLabel: '01/06 星期三（🧠 資優抽離・🌍 思奇美語・🐬 YMCA・考前之夜）',
+              focus: '數模卷訂簽完畢＋最後檢核五科必考重點，今晚一定要準時早睡讓大腦存檔！',
+              alert: '☆ 明天 01/07 正式期末考！完成數模卷訂簽、備齊 2B/HB 鉛筆與橡皮擦、早點睡覺！',
+              items: [
+                { id: 'w19-3-1', title: '數模卷訂簽', brought: false, done: false, packed: false },
+                { id: 'w19-3-2', title: '☆ 用心準備期末考（數學 U6–U10、自然、英語最後複習＋整理考場文具）', brought: false, done: false, packed: false }
+              ]
+            },
+            '4': {
+              dateLabel: '01/07 星期四（🏆 期末考 Day 1！）',
+              focus: '🏆 正式期末考第一天！看清題目每個字、寫完從頭檢查兩遍不粗心！',
+              alert: '🏆 01/07 期末考 Day 1！發揮 145 IQ 超能專注力，寫完務必仔細驗算與檢查漏題！',
+              items: [
+                { id: 'w19-4-1', title: '🏆 期末考 Day 1（細心審題、寫完確實檢查兩遍！）', brought: false, done: false, packed: false },
+                { id: 'w19-4-2', title: '複習明天 01/08 期末考 Day 2 科目＋早點休息充電', brought: false, done: false, packed: false }
+              ]
+            },
+            '5': {
+              dateLabel: '01/08 星期五（🏆 期末考 Day 2・大完賽！）',
+              focus: '🏆 正式期末考第二天！穩穩考完最後一科，拿下前三名榮耀！',
+              alert: '🏆 01/08 期末考 Day 2！全力以赴衝刺期末考前三名大禮盒！',
+              items: [
+                { id: 'w19-5-1', title: '🏆 期末考 Day 2（細心作答，穩穩拿下前三名！）', brought: false, done: false, packed: false },
+                { id: 'w19-5-2', title: '🎉 期末考完賽！整理書包與所有考卷，開心迎接週末獎勵！', brought: false, done: false, packed: false }
+              ]
+            },
+            '6': {
+              dateLabel: '01/09 星期六（🎻 弦樂個練・期末考後放鬆日）',
+              focus: '小提琴個練備戰 3 月全國賽＋好好享受考完試的魔方／寶可夢時光！',
+              items: [
+                { id: 'w19-6-1', title: '小提琴個練（衝刺明年 3 月弦樂全國賽＆第一部首席）', brought: false, done: false, packed: false },
+                { id: 'w19-6-2', title: '整理考完的課本習作與放鬆獎勵時光', brought: false, done: false, packed: false }
+              ]
+            },
+            '0': {
+              dateLabel: '01/10 星期日（🏆 期末考大結算＆領大獎！）',
+              focus: '跟爸媽結算期末考戰績與本週聯盟幣，準備好下週書包與鋼琴譜！',
+              items: [
+                { id: 'w19-0-1', title: '跟爸媽結算期末考＆第 19 週聯盟幣兌換獎勵', brought: false, done: false, packed: false },
+                { id: 'w19-0-2', title: '對照課表整理下週書包、鉛筆盒與鋼琴譜', brought: false, done: false, packed: false }
               ]
             }
           },
@@ -2106,19 +2394,19 @@
 
       function getContactBookResourceLinks(title) {
         const t = String(title || '');
-        const wid = (typeof state !== 'undefined' && state && state.activeWeekId) ? state.activeWeekId : 'w15';
+        const wid = (typeof state !== 'undefined' && state && state.activeWeekId) ? state.activeWeekId : 'w17';
         const links = [];
         if (/國甲|國十一|兔子先生|東張西望|迫不及待/.test(t) || (wid === 'w15' && /國習|聽寫|句子/.test(t))) {
           if (/句子/.test(t)) links.push({ label: '✍️ 句子練習11 PDF', url: 'https://drive.google.com/file/d/1Mj-IgzxQSF-ULIWdi43xQPLowU7dr-cO/view' });
-          else links.push({ label: '📝 圈詞11 PDF', url: 'https://drive.google.com/file/d/1osMC2EoxQNTaMZGWbCsITp4UAyU11ZW3/view' });
-          links.push({ label: '🎬 國十一導讀', url: 'https://www.youtube.com/watch?v=qU_3gkplv7U' });
+          else if (!/國甲\s*P\.3[34]|國甲\s*P\.4[34]|國甲\s*P\.5[12]/.test(t)) links.push({ label: '📝 圈詞11 PDF', url: 'https://drive.google.com/file/d/1osMC2EoxQNTaMZGWbCsITp4UAyU11ZW3/view' });
+          if (/國十一|兔子先生/.test(t)) links.push({ label: '🎬 國十一導讀', url: 'https://www.youtube.com/watch?v=qU_3gkplv7U' });
           links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
         } else if (/國十二|老鞋匠|喜出望外|百思不解/.test(t) || (wid === 'w16' && /國乙|國習|聽寫|句子/.test(t))) {
           if (/句子/.test(t)) links.push({ label: '✍️ 句子練習12 PDF', url: 'https://drive.google.com/file/d/1kR6uobZuvruy4S_fBi45ja9pQ-VTJdFX/view' });
           else links.push({ label: '📝 圈詞12 PDF', url: 'https://drive.google.com/file/d/13cuqTDSpNRxzeTXgt4uxRT6cu8VtK0dw/view' });
           links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
-        } else if (/國乙|國習|國十|聽寫|句子|奇幻旋律/.test(t)) {
-          links.push({ label: '🎬 國十導讀', url: 'https://www.youtube.com/watch?v=NKeFt57SAuQ' });
+        } else if (/國乙|國習|國[七八九十]|國模|聽寫|句子|奇幻旋律/.test(t)) {
+          if (/國十|奇幻旋律/.test(t)) links.push({ label: '🎬 國十導讀', url: 'https://www.youtube.com/watch?v=NKeFt57SAuQ' });
           links.push({ label: '📖 國語辭典', url: 'https://dict.concised.moe.edu.tw/search.jsp' });
         }
         if (/1211/.test(t)) {
@@ -2127,17 +2415,27 @@
         } else if (/1218/.test(t)) {
           links.push({ label: '🧮 數八題1218 PDF', url: 'https://drive.google.com/file/d/1A-cUtzfCnwqWjLu859bOIzDCAuZyflBd/view' });
           links.push({ label: '⚡ 均一 數學U9小數', url: 'https://www.junyiacademy.org/topics/h-m4a-c09' });
-        } else if (/數習|數八|併式|小數|翰林數學/.test(t)) {
-          if (wid === 'w15' || wid === 'w16' || /小數|U9/.test(t)) {
+        } else if (/數習|數八|數[六七九十]|數模|併式|小數|翰林數學/.test(t)) {
+          if (/數六/.test(t)) {
+            links.push({ label: '⚡ 均一 數學U6分數', url: 'https://www.junyiacademy.org/topics/h-m4a-c06' });
+          } else if (/數七/.test(t)) {
+            links.push({ label: '⚡ 均一 數學U7容量與重量', url: 'https://www.junyiacademy.org/topics/h-m4a-c07' });
+          } else if (/數八|併式/.test(t)) {
+            links.push({ label: '⚡ 均一 數學U8併式', url: 'https://www.junyiacademy.org/topics/h-m4a-c08' });
+          } else if (/數十|P\.10[89]|P\.11/.test(t)) {
+            links.push({ label: '⚡ 均一 數學U10統計圖表', url: 'https://www.junyiacademy.org/topics/h-m4a-c10' });
+          } else if (/數模|U6–U10/.test(t)) {
+            links.push({ label: '⚡ 均一 四上數學總複習', url: 'https://www.junyiacademy.org/course-compare/math-grade-4-a/h-m4a' });
+          } else if (wid === 'w15' || wid === 'w16' || /數九|小數|U9/.test(t)) {
             links.push({ label: '⚡ 均一 數學U9二位小數', url: 'https://www.junyiacademy.org/topics/h-m4a-c09' });
           } else {
-            links.push({ label: '⚡ 均一 數學U8併式', url: 'https://www.junyiacademy.org/topics/h-m4a-c08' });
+            links.push({ label: '⚡ 均一 四上數學', url: 'https://www.junyiacademy.org/course-compare/math-grade-4-a/h-m4a' });
           }
         }
         if (/自然/.test(t)) {
           links.push({ label: '🔬 均一 中年級自然', url: 'https://www.junyiacademy.org/topics/ns-ele-mid' });
         }
-        if (/社會/.test(t)) {
+        if (/社會|社三|社四|社模/.test(t)) {
           links.push({ label: '🌏 均一 四年級社會', url: 'https://www.junyiacademy.org/topics/coocele-t4' });
         }
         if (/HWG3|英語|英文/.test(t)) {
@@ -2154,7 +2452,7 @@
           { id: 'core', parentId: null, kind: 'core', title: '梓宸宇宙核心', type: 'star', progress: 0, xp: 0, weight: 1, note: 'IQ 145 超能訓練家！用清晰系統收服學業、音樂、運動與夢想！', x: 0, y: 0 },
 
           // 5 Main Galaxies
-          { id: 'hub-school', parentId: 'core', kind: 'hub', title: '⚡ 學業主線星 (×2.5)', type: 'electric', progress: 0, xp: 0, weight: 2.5, note: '最高權重！目標：1/8–1/9 期末考前三名。完成「帶回→寫完→裝包繳交」立刻解鎖 Switch！', x: -280, y: -155 },
+          { id: 'hub-school', parentId: 'core', kind: 'hub', title: '⚡ 學業主線星 (×2.5)', type: 'electric', progress: 0, xp: 0, weight: 2.5, note: '最高權重！目標：1/7–1/8 期末考前三名。完成「帶回→寫完→裝包繳交」立刻解鎖 Switch！', x: -280, y: -155 },
           { id: 'hub-music',  parentId: 'core', kind: 'hub', title: '🎻 弦樂鋼琴星', type: 'fire', progress: 0, xp: 0, weight: 1.5, note: '週一鋼琴、週二弦樂團練、週六弦樂個練！衝刺3月全國賽＆追上梓庭姐姐當第一部首席！', x: 280, y: -155 },
           { id: 'hub-lang',   parentId: 'core', kind: 'hub', title: '🌍 英語資優星', type: 'star', progress: 0, xp: 0, weight: 1.2, note: '週三五思奇美語、週二～五資優班、線上英文對話＋魔方/積木探索！', x: 0, y: -265 },
           { id: 'hub-sport',  parentId: 'core', kind: 'hub', title: '🏊 體能晉級星', type: 'water', progress: 0, xp: 0, weight: 1.2, note: '週三晚游泳海豚班(紅/黃/藍各+600幣)、週四體操課、每日跳繩100下或吊環單槓吊10秒！', x: 270, y: 170 },
@@ -2400,11 +2698,8 @@
       function createDefaultState() {
         const defaultWeekId = getDefaultWeekIdForToday();
         const cbWeeks = createContactBookWeeks();
-        const weekProgressByWeek = {
-          w14: createEmptyWeekProgress(),
-          w15: createEmptyWeekProgress(),
-          w16: createEmptyWeekProgress()
-        };
+        const weekProgressByWeek = {};
+        WEEK_IDS.forEach(wid => { weekProgressByWeek[wid] = createEmptyWeekProgress(); });
         const activeWp = weekProgressByWeek[defaultWeekId];
         return {
           trainerName: '梓宸訓練家',
@@ -2477,7 +2772,7 @@
             { id: 'rw-2', icon: '🃏', title: '寶可夢卡牌補充包 1 包', cost: 500, minLevel: 1, note: '週末憑 500 聯盟幣向爸媽兌換 1 包寶可夢卡牌！' },
             { id: 'rw-3', icon: '🕹️', title: '假日打寶可夢機台 3 局', cost: 1600, minLevel: 2, note: 'Lv.2 道館挑戰者解鎖！一週累積滿 2,100 幣可換「卡包 1 包＋機台 3 局」！' },
             { id: 'rw-4', icon: '🧊', title: '新積木 / 競速魔方升級基金 $150', cost: 3500, minLevel: 3, note: 'Lv.3 精英訓練家解鎖！約累積 1～1.5 週換自己喜歡的裝備' },
-            { id: 'rw-5', icon: '👑', title: '期末考前三名・傳說級大禮盒', cost: 9000, minLevel: 4, note: 'Lv.4 四天王解鎖！約累積 3 週＋1/8–1/9 期末考達成前三名解鎖！' },
+            { id: 'rw-5', icon: '👑', title: '期末考前三名・傳說級大禮盒', cost: 9000, minLevel: 4, note: 'Lv.4 四天王解鎖！約累積 3 週＋1/7–1/8 期末考達成前三名解鎖！' },
             { id: 'rw-6', icon: '🍽️', title: '週末自選最愛晚餐餐廳／Switch 新遊戲基金', cost: 6000, minLevel: 5, note: 'Lv.5 地區聯盟冠軍專屬限定大獎！（約累積 2 週）' }
           ],
           redemptionLog: [],
@@ -2939,11 +3234,8 @@
       function snapshotActiveWeekToStore(weekId, targetState) {
         if (!targetState || !WEEK_META[weekId]) return;
         if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
-          targetState.weekProgressByWeek = {
-            w14: createEmptyWeekProgress(),
-            w15: createEmptyWeekProgress(),
-            w16: createEmptyWeekProgress()
-          };
+          targetState.weekProgressByWeek = {};
+          WEEK_IDS.forEach(wid => { targetState.weekProgressByWeek[wid] = createEmptyWeekProgress(); });
         }
         const wp = normalizeWeekProgressBucket(targetState.weekProgressByWeek[weekId]);
         wp.dailyRecords = targetState.dailyRecords || createEmptyDailyRecords();
@@ -2963,11 +3255,8 @@
       function loadWeekFromStoreIntoActiveView(weekId, targetState) {
         if (!targetState || !WEEK_META[weekId]) return;
         if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
-          targetState.weekProgressByWeek = {
-            w14: createEmptyWeekProgress(),
-            w15: createEmptyWeekProgress(),
-            w16: createEmptyWeekProgress()
-          };
+          targetState.weekProgressByWeek = {};
+          WEEK_IDS.forEach(wid => { targetState.weekProgressByWeek[wid] = createEmptyWeekProgress(); });
         }
         const wp = normalizeWeekProgressBucket(targetState.weekProgressByWeek[weekId]);
         targetState.weekProgressByWeek[weekId] = wp;
@@ -3000,7 +3289,7 @@
         if (!targetState.contactBookWeeks || typeof targetState.contactBookWeeks !== 'object') {
           targetState.contactBookWeeks = freshWeeks;
         } else {
-          ['w14', 'w15', 'w16'].forEach(wid => {
+          WEEK_IDS.forEach(wid => {
             if (!targetState.contactBookWeeks[wid] || !targetState.contactBookWeeks[wid]['1']) {
               targetState.contactBookWeeks[wid] = freshWeeks[wid];
             }
@@ -3016,13 +3305,10 @@
         }
 
         if (!targetState.weekProgressByWeek || typeof targetState.weekProgressByWeek !== 'object') {
-          targetState.weekProgressByWeek = {
-            w14: createEmptyWeekProgress(),
-            w15: createEmptyWeekProgress(),
-            w16: createEmptyWeekProgress()
-          };
+          targetState.weekProgressByWeek = {};
+          WEEK_IDS.forEach(wid => { targetState.weekProgressByWeek[wid] = createEmptyWeekProgress(); });
         } else {
-          ['w14', 'w15', 'w16'].forEach(wid => {
+          WEEK_IDS.forEach(wid => {
             targetState.weekProgressByWeek[wid] = normalizeWeekProgressBucket(targetState.weekProgressByWeek[wid]);
           });
         }
@@ -3880,7 +4166,7 @@
         document.querySelectorAll('.week-pill').forEach(btn => {
           const wid = btn.dataset.switchWeek;
           const active = wid === curWid;
-          const baseNum = wid === 'w14' ? '第14週' : wid === 'w15' ? '第15週' : '第16週';
+          const baseNum = WEEK_META[wid]?.pillTitle || wid;
           btn.textContent = active ? `★ ${baseNum}${isFutureWeek(wid) ? ' (未開始)' : ''}` : baseNum;
           btn.style.borderColor = active ? '#facc15' : 'rgba(148,163,184,0.35)';
           btn.style.background = active ? 'rgba(250,204,21,0.24)' : 'rgba(15,23,42,0.65)';
@@ -3895,12 +4181,12 @@
           btn.classList.toggle('active', dk === state.selectedDay);
         });
 
-        // Countdown to Jan 8
+        // Countdown to Jan 7 (01/07–01/08 Finals per 聯絡簿17-19.pdf)
         const now = new Date();
-        let target = new Date(now.getFullYear(), 0, 8);
-        if (now > target) target = new Date(now.getFullYear() + 1, 0, 8);
+        let target = new Date(now.getFullYear(), 0, 7);
+        if (now > target) target = new Date(now.getFullYear() + 1, 0, 7);
         const daysLeft = Math.max(0, Math.ceil((target - now) / (1000 * 60 * 60 * 24)));
-        document.getElementById('examCountdownText').textContent = `🎯 1/8–1/9 期末考前三名倒數 ${daysLeft} 天`;
+        document.getElementById('examCountdownText').textContent = `🎯 1/7–1/8 期末考前三名倒數 ${daysLeft} 天`;
 
         if (checkEvolution && stats.stageIdx > lastEvoStage) {
           playTone('evolve');
@@ -6229,7 +6515,7 @@
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding-bottom:8px; border-bottom:1px solid rgba(148,163,184,0.18);">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
                 <span style="font-size:12.5px; font-weight:900; color:#facc15;">📆 切換週次：</span>
-                ${['w14', 'w15', 'w16'].map(wid => {
+                ${WEEK_IDS.map(wid => {
                   const wm = WEEK_META[wid];
                   const active = (state.activeWeekId || getDefaultWeekIdForToday()) === wid;
                   const futureTag = isFutureWeek(wid) ? '・未開始' : '';
@@ -6241,11 +6527,11 @@
                   ">${active ? '★ ' : ''}${wm.shortLabel}${futureTag}</button>`;
                 }).join('')}
               </div>
-              <a class="resource-link" href="${(WEEK_HOMEWORK_PACKS[state.activeWeekId || getDefaultWeekIdForToday()] || WEEK_HOMEWORK_PACKS.w14).contactBookPdfUrl}" target="_blank" rel="noopener noreferrer">📄 開啟老師聯絡簿原檔 PDF ↗</a>
+              <a class="resource-link" href="${(WEEK_HOMEWORK_PACKS[state.activeWeekId || getDefaultWeekIdForToday()] || WEEK_HOMEWORK_PACKS.w17).contactBookPdfUrl}" target="_blank" rel="noopener noreferrer">📄 開啟老師聯絡簿原檔 PDF ↗</a>
             </div>
             ${isFutureWeek(state.activeWeekId || getDefaultWeekIdForToday()) ? `
               <div style="padding:9px 12px; border-radius:11px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.45); color:#bae6fd; font-size:12.5px; font-weight:800;">
-                📅 本週（${WEEK_META[state.activeWeekId].startISO.slice(5).replace('-', '/')} 開始）尚未開始，所有任務與聯絡簿完成度皆已歸零（0%），與第 14 週進度完全分開計算！
+                📅 本週（${WEEK_META[state.activeWeekId].startISO.slice(5).replace('-', '/')} 開始）尚未開始，所有任務與聯絡簿完成度皆為 0%，與先前週次進度完全分開計算！
               </div>
             ` : ''}
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
@@ -6261,7 +6547,7 @@
             </div>
             ${cb.alert ? `
               <div style="padding:10px 13px; border-radius:11px; background:rgba(239,68,68,0.18); border:1.5px solid rgba(248,113,113,0.65); color:#fecaca; font-size:13.5px; font-weight:900;">
-                🚨 聯絡簿紅字重要提醒：${cb.alert}
+                🚨 聯絡簿重要提醒：${cb.alert}
               </div>
             ` : ''}
             <div style="font-size:12px; color:var(--muted-foreground, #94a3b8);">
@@ -6275,6 +6561,12 @@
             if (!pack) return '';
             const pdfLinksHtml = (pack.pdfLinks || []).map(l =>
               `<a class="resource-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} ↗</a>`
+            ).join('');
+            const examSchedHtml = (pack.examSchedule || []).map(row =>
+              `<div style="display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; padding:7px 10px; border-radius:9px; background:rgba(15,23,42,0.72); border:1px solid rgba(250,204,21,0.28); font-size:12.5px;">
+                <strong style="color:#fde047; min-width:74px;">${row.day}</strong>
+                <span style="color:#f1f5f9; flex:1; font-weight:700;">${row.detail}</span>
+              </div>`
             ).join('');
             const vocabHtml = (pack.vocabList || []).map((v, idx) =>
               `<span style="padding:4px 9px; border-radius:8px; font-size:12.5px; font-weight:800; background:rgba(250,204,21,0.14); border:1px solid rgba(250,204,21,0.34); color:#fef08a;">${idx + 1}. ${v}</span>`
@@ -6299,6 +6591,13 @@
                   </div>
                   <div class="resource-link-row" style="margin-top:0;">${pdfLinksHtml}</div>
                 </div>
+
+                ${pack.examSchedule && pack.examSchedule.length ? `
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div style="font-size:13.5px; font-weight:900; color:#fda4af;">${pack.examScheduleTitle || '🗓️ 本週考試與訂簽排程'}</div>
+                    <div style="display:flex; flex-direction:column; gap:5px;">${examSchedHtml}</div>
+                  </div>
+                ` : ''}
 
                 ${pack.vocabList && pack.vocabList.length ? `
                   <div style="display:flex; flex-direction:column; gap:6px;">
@@ -6331,7 +6630,7 @@
           <div class="section-card" style="background:linear-gradient(135deg, rgba(239,68,68,0.12), rgba(14,27,52,0.95)); border-color:rgba(239,68,68,0.32);">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
               <div>
-                <h2 style="margin:0; font-size:18px; font-weight:800;">🎯 1/8、1/9 期末考前三名・丹鳳國小 115-1 四年級五科衝刺地圖</h2>
+                <h2 style="margin:0; font-size:18px; font-weight:800;">🎯 1/7、1/8 期末考前三名・丹鳳國小 115-1 四年級五科衝刺地圖</h2>
                 <div style="font-size:12.5px; color:var(--muted-foreground, #cbd5e1); margin-top:3px;">國語康軒・數學翰林・自然南一・社會康軒・英語翰林 Here We Go 3（點單元切換熟練度）</div>
               </div>
               <span class="weight-badge" style="font-size:13px; padding:4px 12px;">短期 Boss 戰：全班前三名！</span>
