@@ -4012,6 +4012,54 @@
         return { earned, maxScore, doneCount, totalCount: weeklyTasks.length };
       }
 
+      // Sum unsettled XP from ALL non-active weeks so switching to a new week NEVER drops cumulative XP or Level!
+      function computeOtherWeeksUnsettledXp() {
+        const byWeek = state.weekProgressByWeek;
+        if (!byWeek || typeof byWeek !== 'object') return 0;
+        const activeWid = state.activeWeekId;
+        const dailyTasks = getTaskNodes().filter(t => !isWeeklyCourseNode(t));
+        const weeklyTasks = getTaskNodes().filter(t => isWeeklyCourseNode(t));
+        const allDays = ['1', '2', '3', '4', '5', '6', '0'];
+        let totalOtherUnsettled = 0;
+
+        Object.keys(byWeek).forEach(wid => {
+          if (wid === activeWid) return;
+          const wp = byWeek[wid];
+          if (!wp || typeof wp !== 'object') return;
+          const dailyRecs = wp.dailyRecords || {};
+          let dailySum = 0;
+          allDays.forEach(dk => {
+            const recNodes = (dailyRecs[dk] && dailyRecs[dk].nodes) || {};
+            let earned = 0;
+            let schoolSum = 0;
+            let schoolCount = 0;
+            dailyTasks.forEach(t => {
+              const p = Number(recNodes[t.id] || 0);
+              const xp = Number(t.xp) || 25;
+              earned += Math.round(xp * (p / 100));
+              if (t.isSchoolCore || t.parentId === 'hub-school') {
+                schoolSum += p;
+                schoolCount++;
+              }
+            });
+            const schoolAvg = schoolCount === 0 ? 100 : Math.round(schoolSum / schoolCount);
+            dailySum += earned + (schoolAvg >= 80 ? 50 : 0);
+          });
+
+          const wNodeProg = wp.weeklyNodeProgress || {};
+          let weeklyEarned = 0;
+          weeklyTasks.forEach(t => {
+            const p = Number(wNodeProg[t.id] || 0);
+            const xp = Number(t.xp) || 30;
+            weeklyEarned += Math.round(xp * (p / 100));
+          });
+
+          const settled = Number(wp.weeklySettledScore || 0);
+          totalOtherUnsettled += Math.max(0, (dailySum + weeklyEarned) - settled);
+        });
+        return totalOtherUnsettled;
+      }
+
       // Weighted overall stats + Daily(Mon-Sun) + Weekly Courses Whole-Week Cumulative XP Level System
       function getOverallStats() {
         ensureProgressionShape(state);
@@ -4045,9 +4093,12 @@
         const settledWeek = state.weeklySettledScore || 0;
         const unsettledWeekDelta = Math.max(0, weekGrandTotal - settledWeek);
 
-        // Weekly + Permanent Cumulative XP Level Calculation (100% = 1500 XP -> Lv.1 -> Lv.2 -> ...)
-        const effectiveTotalXp = (state.progression.totalXp || 0) + unsettledWeekDelta;
-        const level = Math.floor(effectiveTotalXp / XP_PER_LEVEL) + 1;
+        // Weekly + Permanent Cumulative XP Level Calculation (includes ALL weeks' unsettled XP & never drops below permanent level!)
+        const otherWeeksUnsettledXp = computeOtherWeeksUnsettledXp();
+        const rawTotalXp = (state.progression.totalXp || 0) + unsettledWeekDelta + otherWeeksUnsettledXp;
+        const minLevelXpFloor = Math.max(0, ((state.progression.level || 1) - 1) * XP_PER_LEVEL);
+        const effectiveTotalXp = Math.max(rawTotalXp, minLevelXpFloor);
+        const level = Math.max(state.progression.level || 1, Math.floor(effectiveTotalXp / XP_PER_LEVEL) + 1);
         const xpInLevel = effectiveTotalXp % XP_PER_LEVEL;
         const coreLevelPct = Math.round((xpInLevel / XP_PER_LEVEL) * 100);
         const rankTitle = getRankTitleForLevel(level);
