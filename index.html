@@ -6,6 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="梓宸星圖" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>梓宸的寶可夢宇宙・每日神經網路系統</title>
   <meta name="description" content="專為梓宸設計的寶可夢宇宙心智圖、權重神經網路、聯絡簿三部曲、期末考衝刺進度與每週獎勵兌換系統，支援 iPad 觸控操作。" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
@@ -3357,13 +3360,18 @@
         showToast(`📆 已切換至【${WEEK_META[weekId].shortLabel}】${futureTag}`);
       }
 
+      let lastAutoSnapDateISO = '';
+
       function snapToTodayCosmos(showFeedback = false) {
+        const todayISO = getTodayISO();
         const todayWeekId = getDefaultWeekIdForToday();
         const todayDayKey = String(new Date().getDay());
         snapshotCurrentDayToRecord(state.selectedDay);
         snapshotActiveWeekToStore(state.activeWeekId, state);
+        state.activeDate = todayISO;
         state.selectedDay = todayDayKey;
         state.viewMode = 'mindmap';
+        lastAutoSnapDateISO = todayISO;
         loadWeekFromStoreIntoActiveView(todayWeekId, state);
         loadDayRecordIntoActiveView(todayDayKey);
         if (showFeedback) {
@@ -3653,8 +3661,15 @@
         if (remoteData._lastWriter === deviceClientId && updatedAt && updatedAt === lastCloudUpdatedAt) return;
 
         let needsCloudMigrationPush = false;
-        const localWeekId = WEEK_META[state.activeWeekId] ? state.activeWeekId : getDefaultWeekIdForToday();
-        const localDayKey = state.selectedDay || String(new Date().getDay());
+        const todayISO = getTodayISO();
+        const dayChanged = Boolean(lastAutoSnapDateISO && lastAutoSnapDateISO !== todayISO);
+        const localWeekId = dayChanged
+          ? getDefaultWeekIdForToday()
+          : (WEEK_META[state.activeWeekId] ? state.activeWeekId : getDefaultWeekIdForToday());
+        const localDayKey = dayChanged
+          ? String(new Date().getDay())
+          : (state.selectedDay || String(new Date().getDay()));
+        if (dayChanged) lastAutoSnapDateISO = todayISO;
         isApplyingRemote = true;
         try {
           const base = createDefaultState();
@@ -3876,9 +3891,16 @@
             if (prof) {
               closeModal('authModal');
               playTone('capture');
-              showToast(`☁️ 已登入 ${prof.role}！iPad 與電腦將自動即時同步`);
               await pullCloudState(false);
+              snapToTodayCosmos(false);
+              updateHUD(false);
+              updateHintBanner();
+              if (state.viewMode === 'planner') renderPlannerView();
+              if (state.viewMode === 'rewards') renderRewardsView();
+              if (state.viewMode === 'list') renderListView();
               evaluateDefenseInvasions(true);
+              const todayLabel = WEEK_META[getDefaultWeekIdForToday()]?.dayPills?.[String(new Date().getDay())] || '';
+              showToast(`☁️ 已登入 ${prof.role}！已自動切換至今天（${todayLabel}）星圖`);
             } else {
               showToast('🔒 此信箱不在家族白名單內，僅能唯讀檢視');
             }
@@ -3888,12 +3910,18 @@
         });
 
         await pullCloudState(false);
+        snapToTodayCosmos(false);
+        updateHUD(false);
+        updateHintBanner();
         evaluateDefenseInvasions(true);
         subscribeCloudRealtime();
 
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
-            pullCloudState(false).then(() => evaluateDefenseInvasions(true));
+            pullCloudState(false).then(() => {
+              runLiveDailyRolloverCheck();
+              evaluateDefenseInvasions(true);
+            });
           } else if (cloudPushTimer && canEdit()) {
             scheduleCloudPush(true);
           }
@@ -7172,7 +7200,11 @@
       }
 
       function runLiveDailyRolloverCheck() {
-        if (!checkDailyRollover(true)) return;
+        const todayISO = getTodayISO();
+        const rolled = checkDailyRollover(true);
+        const tabStale = Boolean(lastAutoSnapDateISO && lastAutoSnapDateISO !== todayISO);
+        if (!rolled && !tabStale) return;
+        snapToTodayCosmos(false);
         evaluateDefenseInvasions(true);
         updateHUD(false);
         updateHintBanner();
@@ -7180,7 +7212,8 @@
         if (state.viewMode === 'planner') renderPlannerView();
         if (state.viewMode === 'rewards') renderRewardsView();
         if (state.viewMode === 'list') renderListView();
-        showToast('🌅 新的一天開始囉！前一天收服紀錄已完整保留，今天可以重新挑戰每日任務！');
+        const todayLabel = WEEK_META[getDefaultWeekIdForToday()]?.dayPills?.[String(new Date().getDay())] || '';
+        showToast(`🌅 新的一天開始囉！已自動切換至今天（${todayLabel}）星圖！`);
       }
 
       // Whole-Week Settlement Logic (Daily Mon-Sun records + Weekly Courses settled together; preserves all records & syncs to DB!)
